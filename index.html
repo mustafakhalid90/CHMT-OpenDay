@@ -5,293 +5,323 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>College of Health and Medical Techniques - Open Day</title>
 
-  <!-- Google Fonts: Cairo & Tajawal -->
+  <!-- Fonts: Cairo (Arabic) + Inter (English Title) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- QRCodeJS Library (with automatic QR API fallback) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
-            tajawal: ['Tajawal', 'Cairo', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+            latin: ['Inter', 'Cairo', 'sans-serif']
           },
           colors: {
-            emeraldDeep: '#041a14',
-            emeraldMid: '#072c21',
-            goldWarm: '#fbbf24',
-            goldBright: '#fde68a',
+            emeraldDeep: '#041d17',
+            emeraldCard: '#072a22',
+            goldLight: '#fde68a',
+            goldMid: '#f59e0b',
+            crimsonFestive: '#b91c1c'
           }
         }
       }
     };
   </script>
 
+  <!-- QRCode.js & Confetti -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     html, body {
       margin: 0;
       padding: 0;
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      background: radial-gradient(circle at 50% 10%, #0d3f31 0%, #041d17 52%, #020e0b 100%);
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #0c3b2e 0%, #052019 52%, #02110d 100%);
       color: #f8fafc;
     }
 
-    /* Strict Zero-Scroll Landscape Layout on Desktop/Projector (>= 1024px) */
-    @media (min-width: 1024px) {
-      body.dashboard-active {
-        height: 100vh;
-        width: 100vw;
-        overflow: hidden;
-      }
-    }
-
-    /* Glassmorphism panels */
+    /* Glass Panels */
     .glass-panel {
-      background: linear-gradient(155deg, rgba(10, 52, 39, 0.78), rgba(3, 22, 17, 0.9));
+      background: linear-gradient(160deg, rgba(8, 46, 37, 0.84) 0%, rgba(4, 24, 19, 0.92) 100%);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
 
     .glass-panel-gold {
-      background: linear-gradient(155deg, rgba(251, 191, 36, 0.14), rgba(7, 42, 32, 0.86));
+      background: linear-gradient(160deg, rgba(11, 50, 39, 0.86) 0%, rgba(5, 24, 19, 0.94) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(253, 230, 138, 0.14);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 20px rgba(251, 191, 36, 0.12);
     }
 
     .gold-gradient-text {
-      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 52%, #d97706 100%);
+      background: linear-gradient(180deg, #fef3c7 0%, #fbbf24 55%, #d97706 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
+    /* Festive Styled Buttons */
     .btn-gold {
-      background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
-      color: #041a14;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #d97706 100%);
+      color: #1c1917;
       font-weight: 800;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.55);
-      transition: all 0.2s ease;
+      border: 1px solid rgba(254, 243, 199, 0.7);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.07);
       transform: translateY(-1px);
-      box-shadow: 0 9px 24px rgba(251, 191, 36, 0.5);
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
     }
-    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.3); }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .btn-gold:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
     .btn-emerald {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 78, 59, 0.7));
-      border: 1px solid rgba(52, 211, 153, 0.32);
+      background: linear-gradient(180deg, rgba(16, 102, 79, 0.9) 0%, rgba(7, 56, 44, 0.95) 100%);
       color: #ecfdf5;
-      transition: all 0.2s ease;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
     .btn-emerald:hover:not(:disabled) {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(6, 78, 59, 0.9));
-      border-color: rgba(251, 191, 36, 0.55);
+      border-color: rgba(251, 191, 36, 0.6);
+      transform: translateY(-1px);
+    }
+    .btn-emerald:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
     }
 
     .btn-crimson {
-      background: linear-gradient(135deg, #e11d48 0%, #be123c 65%, #881337 100%);
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
       color: #fff;
       font-weight: 800;
-      box-shadow: 0 5px 16px rgba(225, 29, 72, 0.35);
-      transition: all 0.2s ease;
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .btn-crimson:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-crimson:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
 
-    /* Slot Machine Display */
-    .slot-display {
-      background: radial-gradient(circle at center, #0d3b2c 0%, #02120d 100%);
+    /* Number Reel Glow & Pulse */
+    .number-reel-box {
+      background: radial-gradient(circle at center, rgba(16, 66, 52, 0.92) 0%, rgba(3, 18, 14, 0.98) 78%);
       border: 2px solid rgba(251, 191, 36, 0.45);
-      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.85), 0 0 24px rgba(251, 191, 36, 0.14);
-      transition: all 0.3s ease;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(245, 158, 11, 0.16);
     }
-    .slot-display.rolling {
-      border-color: #34d399;
-      box-shadow: inset 0 0 36px rgba(16, 185, 129, 0.35), 0 0 28px rgba(52, 211, 153, 0.32);
+
+    .number-spinning {
+      animation: reelPulse 0.14s infinite alternate;
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.7));
     }
-    .slot-display.winner {
-      border-color: #fde047;
-      box-shadow: inset 0 0 40px rgba(251, 191, 36, 0.35), 0 0 45px rgba(251, 191, 36, 0.55);
-      animation: winnerPulse 0.7s ease-out;
+
+    .number-winner {
+      animation: winnerPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+      filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.9));
     }
-    @keyframes winnerPulse {
-      0% { transform: scale(0.95); }
-      45% { transform: scale(1.04); }
+
+    @keyframes reelPulse {
+      from { transform: scale(0.97) translateY(-2px); }
+      to { transform: scale(1.03) translateY(2px); }
+    }
+
+    @keyframes winnerPop {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.14); }
       100% { transform: scale(1); }
     }
 
     /* Question Reveal Animation */
-    @keyframes cardFlipIn {
-      0% { opacity: 0; transform: perspective(700px) rotateX(-12deg) scale(0.95); }
-      100% { opacity: 1; transform: perspective(700px) rotateX(0deg) scale(1); }
-    }
-    .animate-card-reveal {
-      animation: cardFlipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .question-fade-in {
+      animation: qReveal 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
     }
 
-    /* Tree Ornaments */
-    @keyframes sway {
-      0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); }
-      50% { transform: translate(-50%, -50%) rotate(3deg); }
+    @keyframes qReveal {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes popOrnament {
+
+    /* Tree Twinkle & Ornament Swing */
+    .twinkle-light {
+      animation: twinkle 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+
+    .ornament-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      transition: transform 0.2s cubic-bezier(0.2, 1.3, 0.4, 1), z-index 0.1s;
+      animation: ornamentSwing 3.8s ease-in-out infinite alternate;
+      transform-origin: top center;
+    }
+
+    .ornament-btn:hover {
+      transform: translate(-50%, -50%) scale(1.55) !important;
+      z-index: 40 !important;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.95);
+    }
+
+    .ornament-new {
+      animation: ornamentPop 0.6s cubic-bezier(0.22, 1.4, 0.36, 1), ornamentSwing 3.8s ease-in-out 0.6s infinite alternate;
+    }
+
+    @keyframes ornamentPop {
       0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
       70% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
       100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
     }
-    .ornament-item {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      transform-origin: top center;
-      animation: sway 4s ease-in-out infinite;
-      cursor: pointer;
-      z-index: 20;
-      transition: transform 0.16s ease, filter 0.16s ease;
+
+    @keyframes ornamentSwing {
+      0% { transform: translate(-50%, -50%) rotate(-3deg); }
+      100% { transform: translate(-50%, -50%) rotate(3deg); }
     }
-    .ornament-item:hover {
-      z-index: 50;
-      filter: brightness(1.3) drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
-      transform: translate(-50%, -50%) scale(1.45) !important;
-      animation: none;
-    }
-    .ornament-item.newly-added {
-      animation: popOrnament 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, sway 4s ease-in-out 0.65s infinite;
-    }
-    .ornament-tooltip {
-      position: absolute;
-      bottom: calc(100% + 5px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(2, 18, 13, 0.96);
-      border: 1px solid rgba(251, 191, 36, 0.65);
-      color: #fef08a;
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+
+    /* Ornament Styles */
+    .style-gold { background: radial-gradient(circle at 30% 25%, #fef08a, #f59e0b 60%, #92400e 100%); color: #1c1917; }
+    .style-crimson { background: radial-gradient(circle at 30% 25%, #fca5a5, #dc2626 60%, #7f1d1d 100%); }
+    .style-emerald { background: radial-gradient(circle at 30% 25%, #6ee7b7, #059669 60%, #064e3b 100%); }
+    .style-sapphire { background: radial-gradient(circle at 30% 25%, #93c5fd, #2563eb 60%, #1e3a8a 100%); }
+    .style-violet { background: radial-gradient(circle at 30% 25%, #d8b4fe, #9333ea 60%, #4c1d95 100%); }
+    .style-rose { background: radial-gradient(circle at 30% 25%, #fbcfe8, #db2777 60%, #831843 100%); }
+
+    /* Snowfall Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
-      z-index: 60;
+      z-index: 1;
     }
-    .ornament-item:hover .ornament-tooltip { opacity: 1; }
 
-    /* Fairy lights & Star */
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.3; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.25); }
-    }
-    .fairy-light { animation: twinkle 2.3s ease-in-out infinite; }
-    @keyframes starGlow {
-      0%, 100% { filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.75)); }
-      50% { filter: drop-shadow(0 0 22px rgba(253, 224, 71, 1)); }
-    }
-    .tree-star { animation: starGlow 2.6s ease-in-out infinite; }
-
-    /* Continuous RTL Marquee Ticker */
+    /* Bottom RTL Marquee Ticker */
     .marquee-track {
-      display: flex;
-      width: max-content;
+      display: inline-flex;
+      align-items: center;
+      will-change: transform;
       animation: marqueeRTL 38s linear infinite;
     }
+
     .marquee-wrapper:hover .marquee-track {
       animation-play-state: paused;
     }
+
     @keyframes marqueeRTL {
-      0% { transform: translateX(0); }
+      0% { transform: translateX(0%); }
       100% { transform: translateX(50%); }
     }
 
-    /* QR containers */
-    #qrcode-box img, #qrcode-box canvas {
-      display: block !important;
-      margin: 0 auto !important;
-      width: 100% !important;
-      height: auto !important;
-      max-width: 165px;
-      border-radius: 6px;
-    }
+    /* QR Code Image/Canvas Scaling */
+    #qrcode-box img, #qrcode-box canvas,
     #qrcode-zoom-box img, #qrcode-zoom-box canvas {
-      display: block !important;
-      margin: 0 auto !important;
-      width: 340px !important;
-      height: 340px !important;
-      border-radius: 10px;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+      display: block;
     }
 
-    /* Canvases */
-    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
+    /* Subtle Custom Scrollbars for Internal Lists */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.7);
+    }
 
-    /* Slim custom scrollbar for internal mini-boxes & modals */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: rgba(3, 22, 17, 0.5); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.4); border-radius: 999px; }
+    /* Line Clamp helper */
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
-<body class="dashboard-active antialiased selection:bg-amber-400 selection:text-emerald-950">
-
+<body class="overflow-x-hidden lg:overflow-hidden">
+  <!-- Subtle Snowfall Background -->
   <canvas id="snow-canvas"></canvas>
-  <canvas id="confetti-canvas"></canvas>
 
   <!-- ===================================================================== -->
-  <!-- 1. SINGLE-SCREEN WIDESCREEN DASHBOARD (100vw x 100vh, ZERO SCROLL)    -->
+  <!-- 1. MAIN SINGLE-SCREEN LANDSCAPE APP CONTAINER (100vw x 100vh)         -->
   <!-- ===================================================================== -->
-  <div id="main-app-view" class="relative z-10 w-full min-h-screen lg:h-screen lg:w-screen lg:overflow-hidden flex flex-col">
+  <div class="relative z-10 min-h-screen lg:h-screen w-screen flex flex-col overflow-x-hidden lg:overflow-hidden">
 
-    <!-- TOP COMPACT HEADER (~54px height, shrink-0) -->
-    <header class="shrink-0 h-auto lg:h-[54px] px-3.5 py-2 lg:py-0 border-b border-amber-400/25 bg-emeraldDeep/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
-      <!-- Right: Title -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-rose-700 flex items-center justify-center shadow-md text-lg">
-          🎄
+    <!-- TOP COMPACT HEADER -->
+    <header class="shrink-0 px-3 sm:px-4 py-2 border-b border-amber-400/25 bg-emeraldDeep/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
+      <!-- Right: Event Title & Live Status Pills -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-xl shadow-lg border border-amber-200/70">
+            🎄
+          </div>
+          <div>
+            <h1 dir="ltr" class="font-latin text-sm sm:text-base xl:text-lg font-black gold-gradient-text leading-tight tracking-tight text-left">
+              College of Health and Medical Techniques - Open Day
+            </h1>
+            <div class="flex items-center gap-2 text-[10px] sm:text-[11px] font-bold text-emerald-200/80">
+              <span class="inline-flex items-center gap-1">
+                <span id="hdr-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="hdr-sync-text">غير مهيأ</span>
+              </span>
+              <span class="text-emerald-500/60">|</span>
+              <span>المتبقي: <strong id="hdr-remaining-count" class="text-amber-300">100</strong></span>
+              <span class="text-emerald-500/60">|</span>
+              <span>الأمنيات: <strong id="hdr-wishes-count" class="text-amber-300">0</strong></span>
+            </div>
+          </div>
         </div>
-        <h1 dir="ltr" class="text-sm sm:text-base xl:text-lg font-black gold-gradient-text leading-none whitespace-nowrap tracking-wide">
-          College of Health and Medical Techniques - Open Day
-        </h1>
-      </div>
-
-      <!-- Center: Compact Live Pill Counters -->
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px] xl:text-xs font-bold">
-        <span class="px-2.5 py-1 rounded-full bg-emerald-900/75 border border-emerald-400/30 text-emerald-100">
-          🎲 الأرقام: <strong id="hdr-drawn-count" class="text-amber-300">0/100</strong>
-        </span>
-        <span class="px-2.5 py-1 rounded-full bg-emerald-900/75 border border-emerald-400/30 text-emerald-100">
-          💬 السؤال: <strong id="hdr-question-count" class="text-amber-300">0/35</strong>
-        </span>
-        <span class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200">
-          ⭐ الأمنيات: <strong id="hdr-wishes-count">0/250</strong>
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 border border-emerald-400/30 text-emerald-200">
-          <span id="hdr-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="hdr-sync-text">جاري التهيئة</span>
-        </span>
       </div>
 
       <!-- Left: Compact Action Buttons -->
       <div class="flex items-center gap-1.5">
         <button id="btn-open-backend-settings" class="btn-crimson px-2.5 py-1.5 rounded-xl text-[11px] xl:text-xs flex items-center gap-1">
-          <span>⚙️</span><span class="hidden sm:inline">إعدادات QR والربط</span>
+          <span>⚙️</span><span class="hidden sm:inline">إعدادات Google Form</span>
         </button>
         <button id="btn-open-direct-wish" class="btn-gold px-2.5 py-1.5 rounded-xl text-[11px] xl:text-xs flex items-center gap-1">
           <span>➕</span><span class="hidden sm:inline">إضافة أمنية</span>
         </button>
         <button id="btn-open-wishes-gallery" class="btn-emerald px-2.5 py-1.5 rounded-xl text-[11px] xl:text-xs font-bold flex items-center gap-1">
-          <span>📜</span><span class="hidden sm:inline">كل الأمنيات</span>
+          <span>📋</span><span class="hidden sm:inline">كل الأمنيات</span>
         </button>
         <button id="btn-sound-toggle" class="btn-emerald px-2.5 py-1.5 rounded-xl text-xs font-bold" title="تشغيل/كتم الصوت">
           <span id="sound-icon">🔊</span>
@@ -302,247 +332,297 @@
       </div>
     </header>
 
-    <!-- MAIN HORIZONTAL 3-COLUMN STAGE (flex-1 min-h-0, 26% | 28% | 46%) -->
-    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[26%_28%_46%] gap-3 px-3.5 py-2.5 lg:overflow-hidden">
+    <!-- MAIN 3-COLUMN HORIZONTAL WORKSPACE -->
+    <main class="flex-1 min-h-0 p-2.5 sm:p-3 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 lg:overflow-hidden">
 
       <!-- ================================================================= -->
-      <!-- PANEL 1 (RIGHT - 26%): السحب العشوائي للأرقام                      -->
+      <!-- COLUMN 1 (RIGHT - 3 cols ~26%): RANDOM NUMBER DRAW                -->
       <!-- ================================================================= -->
-      <section class="glass-panel rounded-2xl p-3 flex flex-col gap-2.5 min-h-0">
-        <!-- Panel Title + Remaining -->
-        <div class="shrink-0 flex items-center justify-between gap-2">
-          <h2 class="text-sm xl:text-base font-black text-amber-300 flex items-center gap-1.5">
-            <span>🎲</span><span>السحب العشوائي</span>
-          </h2>
-          <span id="remaining-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/80 border border-emerald-400/30 text-emerald-100">
-            المتبقي: 100
-          </span>
+      <section class="lg:col-span-3 min-h-[420px] lg:min-h-0 h-full glass-panel-gold rounded-2xl p-3 flex flex-col justify-between gap-2.5 overflow-hidden">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between border-b border-amber-400/20 pb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg">🎲</span>
+            <h2 class="text-sm xl:text-base font-black text-amber-200">السحب العشوائي للأرقام</h2>
+          </div>
+          <button id="btn-reset-numbers" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/35 text-[10px] font-bold text-rose-200 transition">
+            ↺ تصفير الجلسة
+          </button>
         </div>
 
-        <!-- Compact Range Setup Bar -->
-        <div class="shrink-0 p-2 rounded-xl bg-black/35 border border-amber-400/20 space-y-1.5">
+        <!-- Range & Duration Setup (Without Page Refresh) -->
+        <div class="bg-black/30 rounded-xl p-2 border border-emerald-500/20 space-y-2">
           <div class="grid grid-cols-3 gap-1.5">
             <div>
-              <label for="input-min" class="block text-[10px] font-bold text-amber-200">من</label>
-              <input id="input-min" type="number" value="1" min="0" max="99999" class="w-full rounded-lg bg-emeraldDeep border border-emerald-500/40 px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+              <label for="input-min" class="block text-[10px] font-bold text-emerald-200/80 mb-0.5">من رقم</label>
+              <input id="input-min" type="number" value="1" class="w-full rounded-lg bg-emeraldDeep border border-emerald-500/40 px-2 py-1 text-xs font-extrabold text-center text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
-              <label for="input-max" class="block text-[10px] font-bold text-amber-200">إلى</label>
-              <input id="input-max" type="number" value="100" min="1" max="99999" class="w-full rounded-lg bg-emeraldDeep border border-emerald-500/40 px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+              <label for="input-max" class="block text-[10px] font-bold text-emerald-200/80 mb-0.5">إلى رقم</label>
+              <input id="input-max" type="number" value="100" class="w-full rounded-lg bg-emeraldDeep border border-emerald-500/40 px-2 py-1 text-xs font-extrabold text-center text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
-              <label for="select-duration" class="block text-[10px] font-bold text-amber-200">المدة</label>
-              <select id="select-duration" class="w-full rounded-lg bg-emeraldDeep border border-emerald-500/40 px-1.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+              <label for="select-duration" class="block text-[10px] font-bold text-emerald-200/80 mb-0.5">المدة</label>
+              <select id="select-duration" class="w-full rounded-lg bg-emeraldDeep border border-emerald-500/40 px-1.5 py-1 text-xs font-bold text-center text-amber-200 focus:outline-none focus:border-amber-400">
                 <option value="3000">3 ثوانٍ</option>
                 <option value="4000" selected>4 ثوانٍ</option>
                 <option value="5000">5 ثوانٍ</option>
               </select>
             </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-apply-range" class="flex-1 btn-gold py-1 rounded-lg text-[11px]">تطبيق النطاق ✓</button>
-            <button id="btn-reset-session" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/35">تصفير السحب ↺</button>
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-apply-range" class="btn-emerald flex-1 py-1 rounded-lg text-[11px] font-bold">
+              ✓ تطبيق النطاق
+            </button>
+            <span id="range-status-msg" class="text-[10px] font-bold text-emerald-300 truncate max-w-[52%]">
+              جاهز (1 – 100)
+            </span>
           </div>
-          <p id="range-error-msg" class="hidden text-[10px] font-bold text-rose-300 text-center"></p>
         </div>
 
-        <!-- Centerpiece Slot Display -->
-        <div id="slot-box" class="shrink-0 slot-display rounded-2xl py-5 px-3 flex flex-col items-center justify-center relative">
-          <div id="slot-status-text" class="text-[11px] font-bold text-amber-300/85 mb-1">
-            جاهز للسحب من 1 إلى 100
+        <!-- Giant Animated Number Display -->
+        <div class="flex-1 min-h-[120px] number-reel-box rounded-2xl flex flex-col items-center justify-center p-3 relative overflow-hidden">
+          <div class="absolute top-2 right-2.5 text-[10px] font-bold text-amber-300/75" id="draw-state-label">
+            بانتظار السحب
           </div>
-          <div id="number-display" class="font-black gold-gradient-text tracking-tight select-none leading-none" style="font-size: clamp(3.2rem, 5.2vw, 5.4rem);">
-            ---
+          <div class="absolute top-2 left-2.5 text-[10px] font-bold text-emerald-300/80">
+            مسحوب: <span id="drawn-count">0</span> / <span id="total-pool-count">100</span>
           </div>
+
+          <div id="random-number-display" class="text-6xl xl:text-7xl font-black gold-gradient-text leading-none select-none tracking-tight my-1">
+            —
+          </div>
+
+          <p id="draw-hint-text" class="text-[11px] font-bold text-emerald-200/75 mt-1 text-center">
+            اضغط "سحب رقم" أو مفتاح المسافة (Space)
+          </p>
         </div>
 
         <!-- Primary Draw Button -->
-        <button id="btn-draw-number" class="shrink-0 btn-gold w-full py-3 rounded-xl text-sm xl:text-base flex items-center justify-center gap-2">
-          <span>🎲</span><span>اسحب رقماً عشوائياً</span>
+        <button id="btn-draw-number" class="btn-gold w-full py-3 rounded-2xl text-base xl:text-lg flex items-center justify-center gap-2">
+          <span>✨</span>
+          <span id="btn-draw-label">اسحب رقماً عشوائياً</span>
+          <span>🎯</span>
         </button>
 
-        <!-- Internal Scrollable Drawn Numbers Box (Prevents Page Scroll) -->
-        <div class="flex-1 min-h-0 bg-black/30 rounded-xl p-2 border border-emerald-500/20 flex flex-col">
-          <div class="shrink-0 flex items-center justify-between text-[11px] mb-1.5">
-            <span class="font-bold text-emerald-200/80">الأرقام المسحوبة:</span>
-            <span id="drawn-count-label" class="font-bold text-amber-300">0 مسحوب</span>
+        <!-- Compact Drawn Numbers History (Internal Scroll, Never Expands Page) -->
+        <div class="bg-black/35 rounded-xl p-2 border border-emerald-500/20 flex flex-col min-h-[78px] max-h-[104px]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-extrabold text-amber-200">سجل الأرقام المسحوبة (بدون تكرار):</span>
+            <span id="remaining-pill" class="text-[10px] font-bold text-emerald-300">متبقي 100</span>
           </div>
-          <div id="history-strip" class="flex-1 min-h-0 overflow-y-auto flex flex-wrap content-start gap-1.5 pl-0.5">
-            <span class="text-[11px] text-emerald-200/45 italic">لم يتم سحب أي رقم بعد...</span>
+          <div id="drawn-history-list" class="flex-1 overflow-y-auto flex flex-wrap gap-1 content-start">
+            <span class="text-[10px] text-emerald-200/50">لم يتم سحب أي رقم بعد...</span>
           </div>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- PANEL 2 (MIDDLE - 28%): بطاقة الأسئلة التفاعلية                    -->
+      <!-- COLUMN 2 (CENTER - 3.5 / 4 cols ~28-33%): INTERACTIVE QUESTIONS   -->
       <!-- ================================================================= -->
-      <section class="glass-panel rounded-2xl p-3 flex flex-col gap-2.5 min-h-0">
-        <!-- Top Bar -->
-        <div class="shrink-0 flex items-center justify-between gap-2">
-          <span id="question-badge-top" class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-xs font-extrabold text-amber-200">
-            سؤال 0 من 35
-          </span>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-black/35 px-2.5 py-1 rounded-xl border border-emerald-500/25">
-            <input id="toggle-auto-question" type="checkbox" checked class="sr-only peer" />
-            <div class="relative w-8 h-4 bg-emerald-950 rounded-full peer peer-checked:bg-amber-400 transition-colors after:content-[''] after:absolute after:top-[2px] after:right-[2px] peer-checked:after:-translate-x-4 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all"></div>
-            <span class="text-[11px] font-bold text-emerald-100 select-none">تبديل تلقائي مع الرقم</span>
+      <section class="lg:col-span-4 min-h-[380px] lg:min-h-0 h-full glass-panel rounded-2xl p-3 flex flex-col justify-between gap-2.5 overflow-hidden">
+        <!-- Header & Auto/Manual Switch -->
+        <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2 gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg">💬</span>
+            <h2 class="text-sm xl:text-base font-black text-emerald-100">فقرة الأسئلة التفاعلية</h2>
+          </div>
+
+          <label class="inline-flex items-center gap-1.5 cursor-pointer bg-black/35 px-2.5 py-1 rounded-xl border border-amber-400/25">
+            <input id="toggle-auto-question" type="checkbox" checked class="accent-amber-400 w-3.5 h-3.5 cursor-pointer" />
+            <span class="text-[10px] xl:text-[11px] font-bold text-amber-200">تبديل تلقائي مع الرقم</span>
           </label>
         </div>
 
-        <!-- Centerpiece Question Card -->
-        <div class="flex-1 min-h-0 flex items-center justify-center">
-          <!-- Waiting State -->
-          <div id="question-waiting-state" class="w-full h-full rounded-2xl border-2 border-dashed border-amber-400/30 bg-black/20 p-5 text-center flex flex-col items-center justify-center gap-3">
-            <div class="text-4xl animate-bounce">✨</div>
-            <h3 class="text-lg xl:text-xl font-black text-amber-200 leading-snug">
-              اضغط سحب الرقم العشوائي ليظهر السؤال الأول ✨
+        <!-- Question Meta Strip -->
+        <div class="flex items-center justify-between gap-2 text-xs font-bold">
+          <span id="question-badge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200">
+            سؤال — من 35
+          </span>
+          <span id="question-linked-number" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">
+            بانتظار الرقم العشوائي
+          </span>
+        </div>
+
+        <!-- Main Question Stage Card -->
+        <div class="flex-1 min-h-[160px] rounded-2xl bg-gradient-to-br from-emerald-950/90 via-black/45 to-emerald-950/85 border border-amber-400/30 p-4 sm:p-5 flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <!-- Decorative Quotation Marks -->
+          <span class="absolute top-2 right-4 text-5xl font-black text-amber-400/15 select-none leading-none">”</span>
+          <span class="absolute bottom-1 left-4 text-5xl font-black text-amber-400/15 select-none leading-none">“</span>
+
+          <!-- Waiting Placeholder -->
+          <div id="question-waiting-state" class="space-y-2.5">
+            <div class="text-4xl">🎤</div>
+            <h3 class="text-lg xl:text-xl font-black text-amber-200">
+              سيظهر السؤال هنا فور ثبات الرقم العشوائي!
             </h3>
-            <p class="text-xs text-emerald-200/70">
-              أو استخدم أزرار التنقل بالأسفل لعرض أي سؤال يدوياً
+            <p class="text-xs sm:text-sm text-emerald-200/75 max-w-xs mx-auto leading-relaxed">
+              ابدأ بالسحب العشوائي من اليمين، أو اضغط "السؤال التالي" أدناه لعرض سؤال يدوياً في أي وقت.
             </p>
           </div>
 
-          <!-- Rolling Suspense State -->
-          <div id="question-rolling-state" class="hidden w-full h-full rounded-2xl border-2 border-emerald-400/40 bg-emerald-950/50 p-5 text-center flex flex-col items-center justify-center gap-3">
-            <div class="text-4xl animate-spin">🎲</div>
-            <h3 class="text-lg xl:text-xl font-black text-emerald-200">
-              جاري اختيار الرقم والسؤال...
-            </h3>
-          </div>
-
-          <!-- Active Question Card -->
-          <div id="question-active-card" class="hidden w-full h-full glass-panel-gold rounded-2xl p-5 text-center flex flex-col items-center justify-center gap-3 overflow-y-auto">
-            <div class="flex flex-wrap items-center justify-center gap-1.5">
-              <span id="winning-number-badge" class="hidden px-3 py-0.5 rounded-full bg-rose-600/90 border border-rose-300/50 text-xs font-black text-white shadow">
-                سؤال الرقم #--
-              </span>
-              <span id="active-question-badge" class="px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-xs font-extrabold text-amber-200">
-                1 / 35
-              </span>
+          <!-- Active Question Content -->
+          <div id="question-active-state" class="hidden w-full space-y-3">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-[11px] font-extrabold text-amber-300">
+              <span>✨</span>
+              <span id="question-subtitle">سؤال صاحب الرقم</span>
             </div>
-
-            <p id="active-question-text" class="font-black text-white leading-relaxed" style="font-size: clamp(1.2rem, 2vw, 1.85rem);"></p>
-
-            <div id="all-questions-used-banner" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold text-amber-200 flex items-center gap-2">
-              <span>🎉 تم عرض الـ 35 سؤالاً!</span>
-              <button id="btn-reset-questions" class="underline text-white hover:text-amber-300">إعادة التدوير</button>
-            </div>
+            <p id="question-text" class="text-2xl sm:text-3xl xl:text-[32px] font-black text-white leading-snug tracking-tight px-2">
+            </p>
           </div>
         </div>
 
-        <!-- Bottom 3 Controls -->
-        <div class="shrink-0 grid grid-cols-3 gap-2">
-          <button id="btn-prev-question" class="btn-emerald py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
-            <span>◀</span><span>السابق</span>
+        <!-- Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold text-emerald-200/75">
+            <span>الأسئلة المعروضة: <strong id="questions-used-count" class="text-amber-300">0</strong> / 35</span>
+            <button id="btn-reset-questions" class="text-amber-300/80 hover:text-amber-200 underline">
+              إعادة خلط الأسئلة
+            </button>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-black/45 overflow-hidden">
+            <div id="questions-progress-bar" class="h-full bg-gradient-to-l from-amber-300 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Manual Navigation Controls -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-prev-question" class="btn-emerald py-2.5 rounded-xl text-xs xl:text-sm font-extrabold flex items-center justify-center gap-1">
+            <span>→</span><span>السابق</span>
           </button>
-          <button id="btn-random-question" class="btn-emerald py-2.5 px-2 rounded-xl text-xs font-bold border-amber-400/40 text-amber-200 flex items-center justify-center gap-1">
+          <button id="btn-random-question" class="btn-emerald py-2.5 rounded-xl text-xs xl:text-sm font-extrabold flex items-center justify-center gap-1 border-amber-400/35">
             <span>🔀</span><span>عشوائي</span>
           </button>
-          <button id="btn-next-question" class="btn-gold py-2.5 px-2 rounded-xl text-xs flex items-center justify-center gap-1">
-            <span>التالي</span><span>▶</span>
+          <button id="btn-next-question" class="btn-gold py-2.5 rounded-xl text-xs xl:text-sm flex items-center justify-center gap-1">
+            <span>التالي</span><span>←</span>
           </button>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- PANEL 3 (LEFT - 46%): شجرة الأمنيات (64%) + كود QR الكبير (36%)    -->
+      <!-- COLUMN 3 (LEFT - 5 cols ~42%): WISH TREE + GOOGLE FORM QR PANEL   -->
       <!-- ================================================================= -->
-      <section class="glass-panel rounded-2xl p-2.5 min-h-0 grid grid-cols-1 sm:grid-cols-[64%_36%] gap-2.5 overflow-hidden">
+      <section class="lg:col-span-5 min-h-[440px] lg:min-h-0 h-full glass-panel rounded-2xl p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 overflow-hidden">
 
-        <!-- SUB-PANEL 3A (64%): HIGH-CAPACITY 250+ WISH TREE -->
-        <div class="relative h-full min-h-[380px] sm:min-h-0 flex items-center justify-center bg-gradient-to-b from-emerald-950/65 via-emerald-950/35 to-black/45 rounded-xl border border-amber-400/20 p-2 overflow-hidden">
-          <div class="absolute w-64 h-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+        <!-- SUB-PANEL 3A (7 cols): INTERACTIVE WISH TREE (250+ ORNAMENTS) -->
+        <div class="sm:col-span-7 h-full min-h-[300px] sm:min-h-0 flex flex-col bg-gradient-to-b from-emerald-950/60 via-emeraldDeep/70 to-black/50 rounded-xl border border-emerald-500/25 p-2 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-1 z-10 px-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🎄</span>
+              <h2 class="text-xs xl:text-sm font-black text-amber-200">شجرة أمنيات الدفعة</h2>
+            </div>
+            <span id="tree-capacity-badge" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/35 text-[10px] font-extrabold text-amber-200">
+              0 / 250+ ميدالية
+            </span>
+          </div>
 
-          <!-- Overlaid Live Arrival Spotlight Banner -->
-          <div id="spotlight-banner" class="hidden absolute top-2 inset-x-2 z-40 glass-panel-gold rounded-xl p-2.5 border-2 border-amber-300/80 shadow-2xl animate-card-reveal">
-            <div class="flex items-start gap-2">
-              <div id="spotlight-icon" class="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-base border border-white/60">✨</div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-1.5 py-0.5 rounded bg-rose-600 text-[10px] font-black text-white">أمنية جديدة!</span>
-                  <span id="spotlight-name" class="text-xs font-black text-amber-200 truncate"></span>
-                  <span id="spotlight-dept" class="text-[10px] font-bold text-emerald-200/80 truncate"></span>
-                </div>
-                <p id="spotlight-wish" class="text-xs font-bold text-white mt-0.5 line-clamp-2"></p>
+          <!-- Interactive SVG Tree + Dynamic Ornament Overlay -->
+          <div id="tree-stage" class="relative flex-1 w-full min-h-0 flex items-center justify-center overflow-hidden select-none">
+            <div id="tree-wrapper" class="relative h-full max-h-full aspect-[400/470] flex items-center justify-center">
+              <!-- Festive Layered Christmas Tree SVG -->
+              <svg viewBox="0 0 400 470" class="w-full h-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]" aria-label="شجرة الأمنيات">
+                <defs>
+                  <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#065f46" />
+                  </linearGradient>
+                  <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#059669" />
+                    <stop offset="100%" stop-color="#064e3b" />
+                  </linearGradient>
+                  <linearGradient id="treeGrad3" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#047857" />
+                    <stop offset="100%" stop-color="#022c22" />
+                  </linearGradient>
+                  <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#451a03" />
+                    <stop offset="50%" stop-color="#78350f" />
+                    <stop offset="100%" stop-color="#451a03" />
+                  </linearGradient>
+                  <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Ground Snow Glow -->
+                <ellipse cx="200" cy="448" rx="145" ry="16" fill="rgba(255,255,255,0.12)" />
+
+                <!-- Trunk -->
+                <rect x="174" y="392" width="52" height="54" rx="8" fill="url(#trunkGrad)" />
+
+                <!-- Layered Evergreen Foliage -->
+                <polygon points="200,205 38,408 362,408" fill="url(#treeGrad3)" stroke="#065f46" stroke-width="2" stroke-linejoin="round" />
+                <polygon points="200,132 68,325 332,325" fill="url(#treeGrad2)" stroke="#10b981" stroke-width="1.5" stroke-linejoin="round" />
+                <polygon points="200,72 104,235 296,235" fill="url(#treeGrad1)" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round" />
+                <polygon points="200,42 146,142 254,142" fill="#10b981" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round" />
+
+                <!-- Golden Garland Ribbons -->
+                <path d="M 142 145 Q 200 175 256 142" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="3" stroke-dasharray="6 5" />
+                <path d="M 105 225 Q 200 265 295 222" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="3" stroke-dasharray="6 5" />
+                <path d="M 70 315 Q 200 362 330 312" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="3" stroke-dasharray="6 5" />
+                <path d="M 48 395 Q 200 432 352 392" fill="none" stroke="rgba(251,191,36,0.4)" stroke-width="3" stroke-dasharray="6 5" />
+
+                <!-- Twinkling Fairy Lights -->
+                <g>
+                  <circle cx="176" cy="115" r="3" fill="#fde047" class="twinkle-light" style="animation-delay:0.1s" />
+                  <circle cx="222" cy="128" r="3" fill="#f87171" class="twinkle-light" style="animation-delay:0.5s" />
+                  <circle cx="152" cy="185" r="3.2" fill="#60a5fa" class="twinkle-light" style="animation-delay:0.9s" />
+                  <circle cx="246" cy="192" r="3.2" fill="#fde047" class="twinkle-light" style="animation-delay:1.3s" />
+                  <circle cx="122" cy="268" r="3.5" fill="#f472b6" class="twinkle-light" style="animation-delay:0.4s" />
+                  <circle cx="204" cy="245" r="3.2" fill="#fde047" class="twinkle-light" style="animation-delay:1.1s" />
+                  <circle cx="278" cy="272" r="3.5" fill="#34d399" class="twinkle-light" style="animation-delay:0.7s" />
+                  <circle cx="94" cy="352" r="3.8" fill="#fde047" class="twinkle-light" style="animation-delay:1.5s" />
+                  <circle cx="168" cy="340" r="3.5" fill="#f87171" class="twinkle-light" style="animation-delay:0.2s" />
+                  <circle cx="248" cy="348" r="3.5" fill="#60a5fa" class="twinkle-light" style="animation-delay:1.8s" />
+                  <circle cx="312" cy="360" r="3.8" fill="#fde047" class="twinkle-light" style="animation-delay:0.8s" />
+                </g>
+
+                <!-- Glowing Star Topper -->
+                <circle cx="200" cy="36" r="32" fill="url(#starGlow)" />
+                <polygon
+                  points="200,8 207,26 226,26 211,38 217,56 200,45 183,56 189,38 174,26 193,26"
+                  fill="#fde047"
+                  stroke="#f59e0b"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+
+              <!-- Dynamic Ornament Layer (260+ Capacity) -->
+              <div id="ornaments-layer" class="absolute inset-0"></div>
+            </div>
+
+            <!-- Live New-Wish Spotlight Toast Over Tree -->
+            <div id="wish-spotlight-toast" class="hidden absolute bottom-2 inset-x-2 z-30 glass-panel-gold rounded-xl p-2.5 text-right shadow-2xl border-2 border-amber-300 transition-all">
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-amber-300 mb-0.5">
+                <span>🎉 أمنية جديدة وصلت للشجرة!</span>
+                <span id="toast-dept" class="text-emerald-200 truncate max-w-[45%]"></span>
               </div>
-              <button id="btn-close-spotlight" class="text-emerald-200 hover:text-white text-xs px-1">✕</button>
+              <div id="toast-name" class="text-xs font-black text-white"></div>
+              <p id="toast-wish" class="text-[11px] text-amber-100 leading-snug line-clamp-3"></p>
             </div>
           </div>
 
-          <!-- Full-Height Scalable Tree Stage -->
-          <div id="tree-stage" class="relative h-full max-h-full aspect-[500/580] max-w-full select-none">
-            <svg viewBox="0 0 500 580" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)]" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="treeGrad1" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#15803d" />
-                  <stop offset="100%" stop-color="#064e3b" />
-                </linearGradient>
-                <linearGradient id="treeGrad2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#166534" />
-                  <stop offset="100%" stop-color="#053b2c" />
-                </linearGradient>
-                <linearGradient id="treeGrad3" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#14532d" />
-                  <stop offset="100%" stop-color="#032b20" />
-                </linearGradient>
-                <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#451a03" />
-                  <stop offset="50%" stop-color="#78350f" />
-                  <stop offset="100%" stop-color="#451a03" />
-                </linearGradient>
-                <linearGradient id="starGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fef08a" />
-                  <stop offset="55%" stop-color="#fbbf24" />
-                  <stop offset="100%" stop-color="#d97706" />
-                </linearGradient>
-              </defs>
-
-              <ellipse cx="250" cy="550" rx="195" ry="18" fill="rgba(255,255,255,0.12)" />
-              <rect x="220" y="490" width="60" height="60" rx="8" fill="url(#trunkGrad)" />
-
-              <path d="M250 285 L52 500 Q250 526 448 500 Z" fill="url(#treeGrad3)" stroke="#065f46" stroke-width="2" />
-              <path d="M250 205 L88 400 Q250 426 412 400 Z" fill="url(#treeGrad2)" stroke="#047857" stroke-width="2" />
-              <path d="M250 132 L126 298 Q250 322 374 298 Z" fill="url(#treeGrad1)" stroke="#059669" stroke-width="2" />
-              <path d="M250 62 L166 196 Q250 214 334 196 Z" fill="url(#treeGrad1)" stroke="#10b981" stroke-width="2" />
-
-              <path d="M178 184 Q250 220 322 184" fill="none" stroke="rgba(251,191,36,0.36)" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round" />
-              <path d="M138 286 Q250 332 362 286" fill="none" stroke="rgba(251,191,36,0.36)" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round" />
-              <path d="M102 386 Q250 438 398 386" fill="none" stroke="rgba(251,191,36,0.36)" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round" />
-              <path d="M70 484 Q250 534 430 484" fill="none" stroke="rgba(251,191,36,0.34)" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round" />
-
-              <g>
-                <circle cx="220" cy="145" r="3.5" fill="#fef08a" class="fairy-light" style="animation-delay:0.1s" />
-                <circle cx="282" cy="155" r="3.5" fill="#fb7185" class="fairy-light" style="animation-delay:0.6s" />
-                <circle cx="195" cy="235" r="4" fill="#38bdf8" class="fairy-light" style="animation-delay:1.1s" />
-                <circle cx="315" cy="245" r="4" fill="#f472b6" class="fairy-light" style="animation-delay:1.5s" />
-                <circle cx="155" cy="335" r="4" fill="#fef08a" class="fairy-light" style="animation-delay:0.8s" />
-                <circle cx="345" cy="340" r="4" fill="#fbbf24" class="fairy-light" style="animation-delay:0.4s" />
-                <circle cx="118" cy="450" r="4.5" fill="#fb7185" class="fairy-light" style="animation-delay:1.3s" />
-                <circle cx="385" cy="452" r="4.5" fill="#38bdf8" class="fairy-light" style="animation-delay:0.9s" />
-              </g>
-
-              <polygon class="tree-star" points="250,14 261,36 286,39 267,56 272,80 250,68 228,80 233,56 214,39 239,36" fill="url(#starGrad)" stroke="#fef9c3" stroke-width="2" />
-            </svg>
-
-            <!-- 260-Slot Dynamic Ornaments Layer -->
-            <div id="ornaments-layer" class="absolute inset-0"></div>
-
-            <!-- Empty Tree Hint -->
-            <div id="tree-empty-hint" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/75 border border-amber-400/40 px-3 py-1 rounded-full text-[11px] font-bold text-amber-200 whitespace-nowrap">
-              ✨ امسح كود QR لتعليق أول أمنية!
-            </div>
-          </div>
+          <p class="text-[10px] text-center text-emerald-200/70 font-semibold pt-1">
+            اضغط على أي ميدالية على الشجرة لقراءة الأمنية كاملة ✨
+          </p>
         </div>
 
-        <!-- SUB-PANEL 3B (36%): LARGE QR CODE + ZOOM + LATEST WISH CARD -->
-        <div class="h-full min-h-0 flex flex-col justify-between gap-2 glass-panel-gold rounded-xl p-2.5 text-center overflow-hidden">
+        <!-- SUB-PANEL 3B (5 cols): GOOGLE FORM-ONLY QR CODE + ZOOM + LATEST WISH CARD -->
+        <div class="sm:col-span-5 h-full min-h-0 flex flex-col justify-between gap-2 glass-panel-gold rounded-xl p-2.5 text-center overflow-hidden">
           <!-- QR Section -->
           <div class="flex flex-col items-center gap-1.5">
-            <h3 class="text-xs xl:text-sm font-black text-amber-200 leading-tight">
-              امسح الكود وعلّق أمنيتك على الشجرة 🎄
-            </h3>
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              <h3 class="text-xs xl:text-sm font-black text-amber-200 leading-tight">
+                امسح الـ QR لإرسال أمنيتك
+              </h3>
+              <span dir="ltr" class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-[9px] font-extrabold text-emerald-200">
+                Google Form
+              </span>
+            </div>
 
-            <!-- Crisp High-Contrast White QR Frame -->
+            <!-- Crisp High-Contrast White QR Frame (Strictly Google Form Only) -->
             <div class="bg-white p-2.5 rounded-2xl shadow-xl border-2 border-amber-300 w-full max-w-[180px] aspect-square flex items-center justify-center">
               <div id="qrcode-box" class="w-full h-full flex items-center justify-center"></div>
             </div>
@@ -551,24 +631,24 @@
               <span>🔍</span><span>تكبير الـ QR للمسح الجماعي</span>
             </button>
 
-            <div id="qr-mode-badge" class="w-full px-2 py-1 rounded-lg bg-black/40 border border-emerald-400/30 text-[10px] font-bold text-emerald-200 truncate">
-              وضع تجريبي - اضبط الربط
-            </div>
-
-            <button id="btn-manual-sync" class="hidden btn-emerald w-full py-1 rounded-lg text-[10px] font-bold">
-              🔄 تحديث من Google Sheet الآن
+            <button id="btn-edit-form-quick" class="btn-emerald w-full py-1 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+              <span>⚙️</span><span>تعديل رابط الفورم</span>
             </button>
+
+            <div id="qr-mode-badge" class="w-full px-2 py-1 rounded-lg bg-black/40 border border-amber-400/30 text-[10px] font-bold text-amber-200 truncate">
+              ⚙️ غير مرتبط بـ Google Form بعد
+            </div>
           </div>
 
           <!-- Latest Wish Spotlight Card -->
           <div class="bg-black/40 rounded-xl p-2.5 border border-amber-400/25 text-right space-y-1 min-h-0">
             <div class="flex items-center justify-between text-[10px] font-bold text-amber-300">
-              <span>🌟 أحدث أمنية</span>
+              <span>✨ أحدث أمنية</span>
               <span id="latest-wish-dept" class="text-emerald-200/75 truncate max-w-[60%]"></span>
             </div>
             <div id="latest-wish-name" class="text-xs font-black text-white truncate">بانتظار أول مشاركة...</div>
             <p id="latest-wish-text" class="text-[11px] text-emerald-100/85 line-clamp-3 leading-snug">
-              امسح الرمز أعلاه أو اضغط "إضافة أمنية" لتظهر هنا وعلى الشجرة فوراً.
+              امسح كود Google Form أعلاه أو اضغط "إضافة أمنية" لتظهر هنا وعلى الشجرة فوراً.
             </p>
           </div>
         </div>
@@ -583,102 +663,80 @@
       </div>
       <div class="flex-1 overflow-hidden relative h-full flex items-center">
         <div id="marquee-track" class="marquee-track text-xs font-bold text-emerald-50 whitespace-nowrap gap-8 px-6">
-          <span>✨ امسح كود QR الظاهر على الشاشة واكتب اسمك والقسم وأمنيتك لتظهر هنا وعلى الشجرة فوراً! 🎄</span>
-          <span>✨ امسح كود QR الظاهر على الشاشة واكتب اسمك والقسم وأمنيتك لتظهر هنا وعلى الشجرة فوراً! 🎄</span>
+          <span>✨ امسح كود Google Form الظاهر على الشاشة واكتب اسمك والقسم وأمنيتك لتظهر هنا وعلى الشجرة فوراً! 🎄</span>
+          <span>✨ امسح كود Google Form الظاهر على الشاشة واكتب اسمك والقسم وأمنيتك لتظهر هنا وعلى الشجرة فوراً! 🎄</span>
         </div>
       </div>
     </footer>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 2. DEDICATED MOBILE WISH FORM VIEW (?mode=wish)                       -->
-  <!-- ===================================================================== -->
-  <div id="mobile-wish-view" class="hidden relative z-10 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
-      <div class="text-center space-y-2">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-rose-600 flex items-center justify-center text-3xl shadow-lg">
-          🎄
-        </div>
-        <h1 dir="ltr" class="text-lg sm:text-xl font-black gold-gradient-text leading-snug">College of Health and Medical Techniques - Open Day</h1>
-        <p class="text-xs sm:text-sm text-emerald-200/80">اكتب اسمك والمرحلة والقسم وأمنيتك لتظهر فوراً على شاشة العرض 🎄</p>
-      </div>
-
-      <div id="mobile-form-container"></div>
-
-      <div id="mobile-thankyou-screen" class="hidden text-center space-y-5 py-4">
-        <div class="text-6xl animate-bounce">🌟</div>
-        <h2 class="text-2xl font-black text-amber-300">تم تعليق أمنيتك بنجاح! ✨</h2>
-        <p class="text-sm text-emerald-100/85">انظر الآن إلى شاشة العرض لتشاهد ميداليتك المضيئة على الشجرة.</p>
-        <button id="btn-mobile-add-another" class="btn-gold w-full py-3.5 rounded-2xl text-sm">إضافة أمنية أخرى 🎄</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 3. MODALS (QR ZOOM, DUAL BACKEND SETTINGS, WISH DETAIL, GALLERY, ADD) -->
+  <!-- 2. MODALS (QR ZOOM, GOOGLE FORM SETTINGS, WISH DETAIL, GALLERY, ADD)  -->
   <!-- ===================================================================== -->
 
-  <!-- GIANT FULLSCREEN QR OVERLAY FOR MASS SCANNING -->
+  <!-- GIANT FULLSCREEN QR OVERLAY FOR MASS SCANNING (GOOGLE FORM ONLY) -->
   <div id="modal-qr-zoom" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
     <div class="glass-panel-gold rounded-3xl p-6 sm:p-8 text-center max-w-lg w-full relative space-y-4">
       <button id="btn-close-qr-zoom" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white text-lg flex items-center justify-center">✕</button>
-      <h2 class="text-2xl sm:text-3xl font-black gold-gradient-text">امسح الكود وعلّق أمنيتك 🎄</h2>
-      <div class="bg-white p-5 rounded-3xl shadow-2xl border-4 border-amber-300 inline-flex items-center justify-center mx-auto">
-        <div id="qrcode-zoom-box" class="w-[340px] h-[340px] flex items-center justify-center"></div>
+      <div class="space-y-1">
+        <p dir="ltr" class="font-latin text-xs font-bold text-emerald-200/85">College of Health and Medical Techniques - Open Day</p>
+        <h2 class="text-2xl sm:text-3xl font-black gold-gradient-text">امسح الـ QR لإرسال أمنيتك 🎄</h2>
       </div>
-      <p class="text-sm font-bold text-emerald-100">وجّه كاميرا هاتفك نحو الرمز، اكتب اسمك والقسم وأمنيتك، وستظهر فوراً على الشجرة!</p>
+      <div class="bg-white p-5 rounded-3xl shadow-2xl border-4 border-amber-300 inline-flex items-center justify-center mx-auto">
+        <div id="qrcode-zoom-box" class="w-[300px] h-[300px] sm:w-[340px] sm:h-[340px] flex items-center justify-center"></div>
+      </div>
+      <p class="text-sm font-bold text-emerald-100">وجّه كاميرا هاتفك نحو رمز Google Form، اكتب اسمك والقسم وأمنيتك، وستظهر تلقائياً على الشجرة!</p>
     </div>
   </div>
 
-  <!-- DUAL BACKEND & QR SETTINGS MODAL -->
+  <!-- GOOGLE FORM & GOOGLE SHEET SETTINGS MODAL (2 TABS ONLY) -->
   <div id="modal-backend-settings" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="w-full max-w-2xl glass-panel rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-amber-400/20">
         <div>
-          <h3 class="text-lg sm:text-xl font-black gold-gradient-text">⚙️ إعدادات QR والربط (تتحمل 250+ أمنية)</h3>
-          <p class="text-xs text-emerald-200/75">اختر طريقة الربط المناسبة لتظهر أمنيات الطلبة لحظياً على الشجرة</p>
+          <h3 class="text-lg sm:text-xl font-black gold-gradient-text">⚙️ إعدادات ربط Google Form & Sheet</h3>
+          <p class="text-xs text-emerald-200/75">كود الـ QR مخصص لرابط Google Form فقط، وتُجلب الأمنيات تلقائياً كل 5 ثوانٍ</p>
         </div>
         <button id="btn-close-backend-settings" class="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5 bg-black/35 p-1.5 rounded-2xl my-3 border border-emerald-500/20">
-        <button data-btab="google" class="backend-tab py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-emerald-950">1. Google Form + Sheet</button>
-        <button data-btab="firebase" class="backend-tab py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-100 hover:bg-emerald-800/40">2. Firebase المباشر</button>
-        <button data-btab="test" class="backend-tab py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-100 hover:bg-emerald-800/40">3. اختبار السعة (250)</button>
+      <div class="grid grid-cols-2 gap-1.5 bg-black/35 p-1.5 rounded-2xl my-3 border border-emerald-500/20">
+        <button data-btab="google" class="backend-tab py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-emerald-950">🔗 ربط Google Form & Google Sheet</button>
+        <button data-btab="test" class="backend-tab py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-100 hover:bg-emerald-800/40">🧪 اختبار سعة الشجرة (250 أمنية)</button>
       </div>
 
       <div class="flex-1 overflow-y-auto space-y-4 pl-1">
         <!-- TAB 1: GOOGLE FORM + SHEET -->
         <div id="btab-google" class="space-y-3.5">
           <div class="bg-emerald-950/60 border border-emerald-400/30 rounded-2xl p-3 text-xs text-emerald-100 space-y-1 leading-relaxed">
-            <p class="font-extrabold text-amber-300">✅ الأسهل والأضمن فوراً بدون استضافة:</p>
+            <p class="font-extrabold text-amber-300">✅ خطوات الربط السريع (3 خطوات):</p>
             <ol class="list-decimal list-inside space-y-0.5 text-emerald-100/90">
-              <li>أنشئ <strong>Google Form</strong> فيه: الاسم الكامل، المرحلة/القسم، والأمنية.</li>
-              <li>اربطه بـ <strong>Google Sheet</strong> واجعل مشاركته: <strong>أي شخص لديه الرابط (Viewer)</strong>.</li>
-              <li>الصق الرابطين هنا ليتم توليد الـ QR وجلب الأمنيات كل 5 ثوانٍ تلقائياً!</li>
+              <li>أنشئ <strong>Google Form</strong> يحتوي على: الاسم الكامل، المرحلة/القسم، والأمنية.</li>
+              <li>اربط النموذج بـ <strong>Google Sheet</strong> ثم اضغط مشاركة واجعله: <strong>Anyone with the link → Viewer</strong>.</li>
+              <li>الصق رابط الفورم ورابط الجدول أدناه واضغط <strong>حفظ وتفعيل الربط الآن</strong>.</li>
             </ol>
           </div>
 
           <div class="space-y-2.5">
             <div>
-              <label class="block text-xs font-bold text-amber-200 mb-1">رابط نموذج Google Form (سيُحوّل إلى QR Code)</label>
+              <label for="input-gform-url" class="block text-xs font-bold text-amber-200 mb-1">رابط Google Form (يُولّد منه كود الـ QR على اليسار)</label>
               <input id="input-gform-url" type="url" dir="ltr" placeholder="https://forms.gle/xxxxxxxx" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-amber-200 mb-1">رابط جدول Google Sheet (رابط المشاركة)</label>
+              <label for="input-gsheet-url" class="block text-xs font-bold text-amber-200 mb-1">رابط Google Sheet (لجلب الأمنيات تلقائياً كل 5 ثوانٍ)</label>
               <input id="input-gsheet-url" type="url" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/SHEET_ID/edit?usp=sharing" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" />
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
-                <label class="block text-[11px] font-bold text-emerald-200 mb-1">عمود الاسم</label>
+                <label for="input-col-name" class="block text-[11px] font-bold text-emerald-200 mb-1">عمود الاسم (افتراضي 2)</label>
                 <input id="input-col-name" type="number" min="1" max="20" value="2" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-2.5 py-1.5 text-xs text-white" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-emerald-200 mb-1">عمود المرحلة/القسم</label>
+                <label for="input-col-dept" class="block text-[11px] font-bold text-emerald-200 mb-1">عمود المرحلة/القسم (3)</label>
                 <input id="input-col-dept" type="number" min="1" max="20" value="3" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-2.5 py-1.5 text-xs text-white" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-emerald-200 mb-1">عمود الأمنية</label>
+                <label for="input-col-wish" class="block text-[11px] font-bold text-emerald-200 mb-1">عمود الأمنية (4)</label>
                 <input id="input-col-wish" type="number" min="1" max="20" value="4" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-2.5 py-1.5 text-xs text-white" />
               </div>
             </div>
@@ -686,1172 +744,1468 @@
 
           <div id="gsheet-feedback" class="hidden rounded-xl p-2.5 text-xs font-bold"></div>
 
-          <button id="btn-save-google-backend" class="btn-gold w-full py-3 rounded-2xl text-sm">
-            اختبار الاتصال وحفظ وجلب الأمنيات الآن 🔄
-          </button>
-        </div>
-
-        <!-- TAB 2: FIREBASE DIRECT -->
-        <div id="btab-firebase" class="hidden space-y-3.5">
-          <div class="bg-emerald-950/60 border border-emerald-400/30 rounded-2xl p-3 text-xs text-emerald-100 leading-relaxed">
-            <p class="font-extrabold text-amber-300 mb-1">🔥 الربط المباشر عبر Firebase Firestore (<code dir="ltr">?mode=wish</code>):</p>
-            <p>عند نشر الملف على استضافة عامة، ضع الرابط هنا ليفتح الـ QR نموذج الأمنيات المدمج مباشرة وتظهر الأمنيات على الشجرة خلال ثانية واحدة.</p>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-amber-200 mb-1">الرابط العام للموقع (اختياري)</label>
-            <input id="input-public-url" type="url" dir="ltr" placeholder="https://your-site.netlify.app/" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" />
-          </div>
           <div class="flex gap-2">
-            <button id="btn-save-firebase-backend" class="flex-1 btn-gold py-2.5 rounded-xl text-sm">تفعيل Firebase المباشر ✓</button>
-            <button id="btn-preview-mobile-form" class="btn-emerald px-4 py-2.5 rounded-xl text-xs font-bold">📱 معاينة نموذج الهاتف</button>
+            <button id="btn-save-google-backend" class="flex-1 btn-gold py-3 rounded-2xl text-sm">
+              حفظ وتفعيل الربط الآن ✓
+            </button>
+            <button id="btn-sync-now-modal" class="btn-emerald px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold">
+              🔄 مزامنة الآن
+            </button>
           </div>
         </div>
 
-        <!-- TAB 3: CAPACITY TEST -->
+        <!-- TAB 2: CAPACITY TEST -->
         <div id="btab-test" class="hidden space-y-3.5">
           <div class="bg-emerald-950/60 border border-amber-400/30 rounded-2xl p-3 text-xs text-emerald-100 leading-relaxed">
             <p class="font-extrabold text-amber-300 mb-1">🧪 اختبار السعة قبل الفعالية:</p>
-            <p>جرّب ملء الشجرة بـ 50 أو 250 أمنية للتأكد من جمالية التوزيع والأداء على شاشة العرض، ثم امسحها بضغطة زر.</p>
+            <p>جرّب ملء الشجرة بـ 50 أو 250 أمنية تجريبية لطلبة التقنيات الصحية والطبية للتأكد من جمالية التوزيع، ثم امسحها دون التأثير على أمنيات Google Sheet الحقيقية.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button id="btn-test-50" class="btn-emerald py-3 rounded-xl text-sm font-bold">🧪 إضافة 50 أمنية تجريبية</button>
             <button id="btn-test-250" class="btn-gold py-3 rounded-xl text-sm">🚀 اختبار السعة: 250 أمنية</button>
           </div>
           <button id="btn-clear-test-wishes" class="w-full py-2.5 rounded-xl text-sm font-bold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40">
-            🗑️ مسح الأمنيات التجريبية
+            🗑️ مسح الأمنيات التجريبية فقط
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MEDALLION DETAIL MODAL -->
-  <div id="modal-wish-detail" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="w-full max-w-md glass-panel-gold rounded-3xl p-6 relative animate-card-reveal">
-      <button id="btn-close-wish-detail" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
-      <div class="flex items-center gap-3 mb-4">
-        <div id="detail-ornament-badge" class="w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-lg border-2 border-white/50">✨</div>
-        <div>
-          <h3 id="detail-name" class="text-xl font-black text-amber-300">الاسم</h3>
-          <p id="detail-meta" class="text-xs font-bold text-emerald-200/85">المرحلة والقسم</p>
-        </div>
+  <!-- DIRECT WISH ADD MODAL (ON-STAGE ENTRY) -->
+  <div id="modal-direct-wish" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md glass-panel-gold rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+        <h3 class="text-lg font-black gold-gradient-text">🎄 إضافة أمنية مباشرة للشجرة</h3>
+        <button id="btn-close-direct-wish" class="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
       </div>
-      <div class="bg-black/35 rounded-2xl p-5 border border-amber-400/25 mb-3">
-        <p id="detail-message" class="text-lg font-bold text-white leading-relaxed text-center"></p>
-      </div>
-      <div class="flex items-center justify-between text-xs text-emerald-200/65">
-        <span id="detail-source">🎄 شجرة الأمنيات</span>
-        <span id="detail-time"></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ALL WISHES GALLERY MODAL -->
-  <div id="modal-all-wishes" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="w-full max-w-4xl max-h-[86vh] glass-panel rounded-3xl p-5 flex flex-col gap-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-400/20">
-        <h3 class="text-lg sm:text-xl font-black text-amber-300">📜 معرض جميع الأمنيات (<span id="gallery-count">0</span>)</h3>
-        <div class="flex items-center gap-2">
-          <button id="btn-export-csv" class="btn-emerald px-3.5 py-1.5 rounded-xl text-xs font-bold">📥 تصدير CSV</button>
-          <button id="btn-close-wishes-gallery" class="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
-        </div>
-      </div>
-      <input id="input-search-wishes" type="text" placeholder="🔍 ابحث بالاسم أو القسم أو نص الأمنية..." class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-4 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-      <div id="all-wishes-grid" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-1"></div>
-    </div>
-  </div>
-
-  <!-- DIRECT ADD WISH MODAL -->
-  <div id="modal-direct-wish" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="w-full max-w-md glass-panel rounded-3xl p-6 relative">
-      <button id="btn-close-direct-wish" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
-      <h3 class="text-xl font-black gold-gradient-text mb-1">🎄 إضافة أمنية مباشرة</h3>
-      <p class="text-xs text-emerald-200/75 mb-4">ستظهر أمنيتك فوراً كميدالية على الشجرة</p>
       <div id="modal-form-container"></div>
     </div>
   </div>
 
-  <!-- CUSTOM CONFIRMATION MODAL -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="w-full max-w-sm glass-panel rounded-3xl p-6 text-center space-y-4">
+  <!-- WISH DETAIL MODAL (ON ORNAMENT CLICK) -->
+  <div id="modal-wish-detail" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md glass-panel-gold rounded-3xl p-6 text-center space-y-4 relative">
+      <button id="btn-close-wish-detail" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center">✕</button>
+      <div id="detail-ornament-preview" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl font-black shadow-xl border-2 border-white/70"></div>
+      <div class="space-y-1">
+        <h3 id="detail-wish-name" class="text-xl font-black text-white"></h3>
+        <p id="detail-wish-dept" class="text-xs font-bold text-amber-300"></p>
+      </div>
+      <div class="bg-black/35 rounded-2xl p-4 border border-amber-400/25">
+        <p id="detail-wish-text" class="text-base sm:text-lg font-bold text-emerald-50 leading-relaxed"></p>
+      </div>
+      <div id="detail-wish-source" class="text-[11px] font-bold text-emerald-300/75"></div>
+    </div>
+  </div>
+
+  <!-- ALL WISHES GALLERY & CSV EXPORT MODAL -->
+  <div id="modal-all-wishes" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl glass-panel rounded-3xl p-5 sm:p-6 max-h-[88vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black gold-gradient-text">📋 معرض جميع الأمنيات (<span id="gallery-total-count">0</span>)</h3>
+          <p class="text-xs text-emerald-200/75">ابحث بالاسم أو القسم أو نص الأمنية، ويمكنك تصديرها كملف Excel CSV</p>
+        </div>
+        <button id="btn-close-all-wishes" class="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <input id="input-search-wishes" type="text" placeholder="🔍 ابحث عن اسم، قسم، أو أمنية..." class="flex-1 min-w-[200px] rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <button id="btn-export-csv" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+          <span>📥</span><span>تصدير CSV</span>
+        </button>
+      </div>
+
+      <div id="wishes-gallery-grid" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-1"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (NEVER USES window.confirm) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-sm glass-panel-gold rounded-3xl p-6 text-center space-y-4">
       <div class="text-4xl">⚠️</div>
-      <h3 id="confirm-title" class="text-lg font-black text-amber-300">تأكيد</h3>
-      <p id="confirm-message" class="text-sm text-emerald-100/85 leading-relaxed"></p>
-      <div class="flex gap-3 pt-1">
-        <button id="btn-confirm-yes" class="flex-1 btn-gold py-2.5 rounded-xl text-sm">نعم، متابعة</button>
-        <button id="btn-confirm-no" class="flex-1 btn-emerald py-2.5 rounded-xl text-sm font-bold">إلغاء</button>
+      <h3 id="confirm-title" class="text-lg font-black text-amber-200">تأكيد الإجراء</h3>
+      <p id="confirm-message" class="text-sm text-emerald-100/90 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-confirm-cancel" class="btn-emerald py-2.5 rounded-xl text-sm font-bold">إلغاء</button>
+        <button id="btn-confirm-ok" class="btn-crimson py-2.5 rounded-xl text-sm">تأكيد</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 4. APPLICATION JAVASCRIPT                                             -->
+  <!-- 3. APPLICATION JAVASCRIPT (CLEAN, ZERO-SYNTAX-ERROR, GOOGLE FORM ONLY)-->
   <!-- ===================================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    (function () {
+      'use strict';
 
-    // =========================================================================
-    // A. ALL 35 PROOFREAD ARABIC QUESTIONS
-    // =========================================================================
-    const QUESTIONS = [
-      "اختاري طالبة وامدحيها بثلاث صفات؟",
-      "منو أكثر شخص لطيف بالدفعة؟",
-      "بكلمة وحدة، شنو تتمنى تكون ذكرياتك بهالمرحلة؟",
-      "احجيلنا سر بسيط عن شخصيتك محد يعرفه؟",
-      "غنّي مقطع أغنية يختارونه زملاؤك؟",
-      "احجيلنا عن موقف محرج مستحيل تنساه؟",
-      "اختار طالب وامدحه بثلاث صفات؟",
-      "شنو أكثر صفة ما تحبها بالناس؟",
-      "شنو أول انطباع تاخذه عن الشخص من تتعرف عليه؟",
-      "منو تتوقع حيصير مشهور بالدفعة على مدى أربع سنوات؟",
-      "منو أكثر طالب يتأخر عن المحاضرة؟",
-      "شنو اللقب اللي تحب طلاب دفعتك يلقبوك بيه؟",
-      "دخلت القسم برغبتك لو حسب المعدل؟",
-      "عرّف عن نفسك بثلاث كلمات؟",
-      "منو أكثر شخص بالدفعة تعرفت عليه وارتاحيتله؟",
-      "منو الشخص اللي تتمنى تتعرف عليه أكثر من طلاب المرحلة؟",
-      "منو أكثر طالبة تتأخر عن المحاضرة؟",
-      "إذا صرت دكتور ليوم واحد، شنو أول قرار تتخذه؟",
-      "سبق وحكمت على شخص من شكله وبعدين اكتشفت إنك غلطان؟",
-      "لو خيروك بين التحليلات وقسم آخر، شنو تختار؟",
-      "شنو أغرب عذر استخدمته حتى تدخل للمحاضرة؟",
-      "شنو أكثر شي تخاف تخسره؟",
-      "شنو الشي اللي من تضوج تحب تسويه؟",
-      "شنو أحلى ذكرى عندك بالمدرسة؟",
-      "منو أقرب شخص إلك بالجامعة وشلون صرتوا قريبين؟",
-      "شنو الموقف المضحك اللي صار وياك وما تنساه؟",
-      "شنو أول شي سويته من خلّصت السادس؟",
-      "إذا ترجع بيك الأيام للطفولة، شنو الشي اللي تريد تعيشه مرة ثانية؟",
-      "لو ما عندك مشكلة فلوس، شنو الشي اللي تريد تشتغله؟",
-      "شنو الشي الصغير اللي يخلي يومك حلو؟",
-      "منو الشخص اللي تعرفت عليه بالجامعة وتتمنى متعرف عليه قبل؟",
-      "شنو الشي اللي يخليك تعصّب بسرعة؟",
-      "شنو الشي الشاطر بيه والناس ما تعرفه عنك؟",
-      "شنو الشي اللي تتمنى الناس تفهمه عنك؟",
-      "شنو النصيحة اللي انطوها إلك وما نسيتها لحد الآن؟"
-    ];
+      // =======================================================================
+      // A. ALL 35 PROOFREAD ARABIC QUESTIONS
+      // =======================================================================
+      const QUESTIONS = [
+        'اختاري طالبة وامدحيها بثلاث صفات؟',
+        'منو أكثر شخص لطيف بالدفعة؟',
+        'بكلمة واحدة، شنو تتمنى تكون ذكرياتك بهالمرحلة؟',
+        'احجيلنا سر بسيط عن شخصيتك محد يعرفه؟',
+        'غنّي مقطع أغنية يختارونه زملاؤك؟',
+        'احجيلنا عن موقف محرج مستحيل تنساه؟',
+        'اختار طالب وامدحه بثلاث صفات؟',
+        'شنو أكثر صفة ما تحبها بالناس؟',
+        'شنو أول انطباع تاخذه عن الشخص من تتعرف عليه؟',
+        'منو تتوقع حيصير مشهور بالدفعة على مدى أربع سنوات؟',
+        'منو أكثر طالب يتأخر عن المحاضرة؟',
+        'شنو اللقب اللي تحب طلاب دفعتك يلقبوك بيه؟',
+        'دخلت القسم برغبتك لو حسب المعدل؟',
+        'عرّف عن نفسك بثلاث كلمات؟',
+        'منو أكثر شخص بالدفعة تعرفت عليه وارتاحيتله؟',
+        'منو الشخص اللي تتمنى تتعرف عليه أكثر من طلاب المرحلة؟',
+        'منو أكثر طالبة تتأخر عن المحاضرة؟',
+        'إذا صرت دكتور ليوم واحد، شنو أول قرار تتخذه؟',
+        'سبق وحكمت على شخص من شكله وبعدين اكتشفت إنك غلطان؟',
+        'لو خيروك بين التحليلات وقسم آخر، شنو تختار؟',
+        'شنو أغرب عذر استخدمته حتى تدخل للمحاضرة؟',
+        'شنو أكثر شي تخاف تخسره؟',
+        'شنو الشي اللي من تضوج تحب تسويه؟',
+        'شنو أحلى ذكرى عندك بالمدرسة؟',
+        'منو أقرب شخص إلك بالجامعة وشلون صرتوا قريبين؟',
+        'شنو الموقف المضحك اللي صار وياك وما تنساه؟',
+        'شنو أول شي سويته من خلصت السادس؟',
+        'إذا ترجع بيك الأيام للطفولة، شنو اللي تريد تعيشه مرة ثانية؟',
+        'لو ما عندك مشكلة فلوس، شنو الشي اللي تريد تشتغله؟',
+        'شنو الشي الصغير اللي يخلي يومك حلو؟',
+        'منو الشخص اللي تعرفت عليه بالجامعة وتتمنى متعرف عليه قبل؟',
+        'شنو الشي اللي يخليك تعصب بسرعة؟',
+        'شنو الشي الشاطر بيه والناس ما تعرفه عنك؟',
+        'شنو الشي اللي تتمنى الناس تفهمه عنك؟',
+        'شنو النصيحة اللي انطوها إلك وما نسيتها لحد الآن؟'
+      ];
 
-    // =========================================================================
-    // B. ORNAMENT STYLES & 260-SLOT TREE COORDINATE ENGINE
-    // =========================================================================
-    const ORNAMENT_STYLES = {
-      gold:      { label: "ميدالية ذهبية", icon: "🏅", bg: "radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 60%, #b45309)", border: "#fde047" },
-      crimson:   { label: "كرة حمراء",     icon: "🔴", bg: "radial-gradient(circle at 30% 30%, #fda4af, #e11d48 60%, #881337)", border: "#fb7185" },
-      star:      { label: "نجمة لامعة",    icon: "⭐", bg: "radial-gradient(circle at 30% 30%, #fef9c3, #eab308 60%, #854d0e)", border: "#fef08a" },
-      turquoise: { label: "كرة فيروزية",   icon: "💎", bg: "radial-gradient(circle at 30% 30%, #67e8f9, #0891b2 60%, #164e63)", border: "#22d3ee" },
-      heart:     { label: "قلب وردي",      icon: "💖", bg: "radial-gradient(circle at 30% 30%, #fbcfe8, #ec4899 60%, #9d174d)", border: "#f472b6" }
-    };
-    const STYLE_KEYS = Object.keys(ORNAMENT_STYLES);
+      const STYLE_KEYS = ['gold', 'crimson', 'emerald', 'sapphire', 'violet', 'rose'];
 
-    function build260TreeSlots() {
-      const slots = [];
-      const tiers = 18;
-      const topY = 17, bottomY = 85;
-      for (let t = 0; t < tiers; t++) {
-        const ratio = t / (tiers - 1);
-        const baseY = topY + ratio * (bottomY - topY);
-        const halfWidth = 4 + ratio * 33;
-        const count = Math.max(2, Math.round(2 + ratio * 23));
-        for (let i = 0; i < count; i++) {
-          const frac = count === 1 ? 0.5 : i / (count - 1);
-          const x = (50 - halfWidth) + frac * (halfWidth * 2);
-          const curveY = Math.sin(frac * Math.PI) * (1.2 + ratio * 1.4);
-          slots.push({ x: Number(x.toFixed(2)), y: Number((baseY + curveY).toFixed(2)) });
+      // =======================================================================
+      // B. WEB AUDIO API SOUND EFFECTS (NO EXTERNAL AUDIO FILES)
+      // =======================================================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (err) {
+          return null;
         }
       }
-      const interleaved = [];
-      const step = 11;
-      const used = new Array(slots.length).fill(false);
-      let idx = 0;
-      while (interleaved.length < slots.length) {
-        if (!used[idx]) { interleaved.push(slots[idx]); used[idx] = true; }
-        idx = (idx + step) % slots.length;
-        if (used[idx]) { idx = used.indexOf(false); if (idx === -1) break; }
+
+      function playTickSound() {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + Math.random() * 240, ctx.currentTime);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        } catch (err) {
+          // ignore audio error
+        }
       }
-      return interleaved;
-    }
-    const TREE_SLOTS = build260TreeSlots();
 
-    // =========================================================================
-    // C. SETTINGS PERSISTENCE
-    // =========================================================================
-    const SETTINGS_KEY = 'festive_widescreen_backend_v3';
-    let backendConfig = {
-      mode: 'firebase',
-      gformUrl: '',
-      gsheetUrl: '',
-      colName: 2,
-      colDept: 3,
-      colWish: 4,
-      publicUrl: ''
-    };
-
-    function loadSettings() {
-      try {
-        const raw = window.localStorage.getItem(SETTINGS_KEY);
-        if (raw) backendConfig = { ...backendConfig, ...JSON.parse(raw) };
-      } catch { /* ignore in restricted iframe */ }
-    }
-    function saveSettings() {
-      try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(backendConfig)); } catch {}
-    }
-
-    // =========================================================================
-    // D. WEB AUDIO API SYNTHESIZER
-    // =========================================================================
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+      function playWinFanfare() {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const start = ctx.currentTime + i * 0.09;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.12, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.36);
+          });
+        } catch (err) {
+          // ignore audio error
+        }
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      return audioCtx;
-    }
 
-    function playTickSound() {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(480 + Math.random() * 140, ctx.currentTime);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.055);
-    }
+      function playWishChime() {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const notes = [880, 1174.66, 1567.98];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const start = ctx.currentTime + i * 0.08;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.09, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.46);
+          });
+        } catch (err) {
+          // ignore audio error
+        }
+      }
 
-    function playRevealFanfare() {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        const s = ctx.currentTime + idx * 0.08;
-        osc.frequency.setValueAtTime(freq, s);
-        gain.gain.setValueAtTime(0.001, s);
-        gain.gain.linearRampToValueAtTime(0.14, s + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, s + 0.42);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(s); osc.stop(s + 0.44);
+      function fireConfetti() {
+        if (typeof window.confetti !== 'function') return;
+        try {
+          window.confetti({
+            particleCount: 70,
+            spread: 68,
+            origin: { x: 0.8, y: 0.55 },
+            colors: ['#fbbf24', '#34d399', '#ef4444', '#ffffff']
+          });
+        } catch (err) {
+          // ignore confetti error
+        }
+      }
+
+      // =======================================================================
+      // C. SETTINGS PERSISTENCE (GOOGLE FORM & SHEET ONLY)
+      // =======================================================================
+      const SETTINGS_KEY = 'festive_google_form_only_v4';
+      let backendConfig = {
+        gformUrl: '',
+        gsheetUrl: '',
+        colName: 2,
+        colDept: 3,
+        colWish: 4
+      };
+
+      function loadSettings() {
+        try {
+          const raw = window.localStorage.getItem(SETTINGS_KEY);
+          if (raw) {
+            backendConfig = Object.assign({}, backendConfig, JSON.parse(raw));
+          }
+        } catch (err) {
+          // ignore storage errors in restricted iframes
+        }
+      }
+
+      function saveSettings() {
+        try {
+          window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(backendConfig));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      // =======================================================================
+      // D. CUSTOM CONFIRMATION MODAL
+      // =======================================================================
+      const modalConfirm = document.getElementById('modal-confirm');
+      const confirmTitleEl = document.getElementById('confirm-title');
+      const confirmMsgEl = document.getElementById('confirm-message');
+      let confirmCallback = null;
+
+      function openConfirm(title, message, onConfirm) {
+        confirmTitleEl.textContent = title;
+        confirmMsgEl.textContent = message;
+        confirmCallback = onConfirm;
+        modalConfirm.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-confirm-cancel').addEventListener('click', function () {
+        modalConfirm.classList.add('hidden');
+        confirmCallback = null;
       });
-    }
 
-    function playWishChime() {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
-      [880, 1174.66, 1567.98].forEach((freq, idx) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        const s = ctx.currentTime + idx * 0.085;
-        osc.frequency.setValueAtTime(freq, s);
-        gain.gain.setValueAtTime(0.08, s);
-        gain.gain.exponentialRampToValueAtTime(0.001, s + 0.45);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(s); osc.stop(s + 0.48);
+      document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+        modalConfirm.classList.add('hidden');
+        const cb = confirmCallback;
+        confirmCallback = null;
+        if (typeof cb === 'function') cb();
       });
-    }
 
-    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) playTickSound();
-    });
+      // =======================================================================
+      // E. RANDOM NUMBER DRAW ENGINE (NON-REPEATING PER SESSION)
+      // =======================================================================
+      const inputMin = document.getElementById('input-min');
+      const inputMax = document.getElementById('input-max');
+      const selectDuration = document.getElementById('select-duration');
+      const rangeStatusMsg = document.getElementById('range-status-msg');
+      const numberDisplay = document.getElementById('random-number-display');
+      const drawStateLabel = document.getElementById('draw-state-label');
+      const drawHintText = document.getElementById('draw-hint-text');
+      const btnDraw = document.getElementById('btn-draw-number');
+      const btnDrawLabel = document.getElementById('btn-draw-label');
+      const drawnCountEl = document.getElementById('drawn-count');
+      const totalPoolCountEl = document.getElementById('total-pool-count');
+      const remainingPillEl = document.getElementById('remaining-pill');
+      const hdrRemainingCountEl = document.getElementById('hdr-remaining-count');
+      const drawnHistoryList = document.getElementById('drawn-history-list');
 
-    // Fullscreen Toggle
-    document.getElementById('btn-fullscreen').addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    });
+      let minNum = 1;
+      let maxNum = 100;
+      let availableNumbers = [];
+      let drawnNumbers = [];
+      let isSpinning = false;
+      let currentWinnerNumber = null;
 
-    // =========================================================================
-    // E. CUSTOM CONFIRMATION MODAL
-    // =========================================================================
-    let confirmCallback = null;
-    const modalConfirm = document.getElementById('modal-confirm');
-    function showConfirm(title, message, onYes) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onYes;
-      modalConfirm.classList.remove('hidden');
-    }
-    document.getElementById('btn-confirm-yes').addEventListener('click', () => {
-      modalConfirm.classList.add('hidden');
-      if (confirmCallback) confirmCallback();
-      confirmCallback = null;
-    });
-    document.getElementById('btn-confirm-no').addEventListener('click', () => {
-      modalConfirm.classList.add('hidden');
-      confirmCallback = null;
-    });
+      function updatePoolUI() {
+        const total = maxNum - minNum + 1;
+        const remaining = availableNumbers.length;
+        drawnCountEl.textContent = String(drawnNumbers.length);
+        totalPoolCountEl.textContent = String(total);
+        remainingPillEl.textContent = 'متبقي ' + remaining;
+        hdrRemainingCountEl.textContent = String(remaining);
 
-    // =========================================================================
-    // F. PANEL 1: RANDOM NUMBER GENERATOR (NO-REPEAT + SPACEBAR)
-    // =========================================================================
-    let rangeMin = 1, rangeMax = 100, scrollDurationMs = 4000;
-    let availablePool = [], drawnNumbers = [], lastWinningNumber = null, isRolling = false;
-
-    const inputMin = document.getElementById('input-min');
-    const inputMax = document.getElementById('input-max');
-    const selectDuration = document.getElementById('select-duration');
-    const rangeErrorMsg = document.getElementById('range-error-msg');
-    const remainingBadge = document.getElementById('remaining-badge');
-    const drawnCountLabel = document.getElementById('drawn-count-label');
-    const hdrDrawnCount = document.getElementById('hdr-drawn-count');
-    const historyStrip = document.getElementById('history-strip');
-    const numberDisplay = document.getElementById('number-display');
-    const slotBox = document.getElementById('slot-box');
-    const slotStatusText = document.getElementById('slot-status-text');
-    const btnDrawNumber = document.getElementById('btn-draw-number');
-
-    function initNumberPool() {
-      availablePool = [];
-      for (let i = rangeMin; i <= rangeMax; i++) availablePool.push(i);
-      drawnNumbers = [];
-      lastWinningNumber = null;
-      updateNumberUI();
-      numberDisplay.textContent = '---';
-      slotBox.classList.remove('winner', 'rolling');
-      slotStatusText.textContent = `جاهز للسحب من ${rangeMin} إلى ${rangeMax}`;
-    }
-
-    function updateNumberUI() {
-      const total = rangeMax - rangeMin + 1;
-      remainingBadge.textContent = `المتبقي: ${availablePool.length}`;
-      drawnCountLabel.textContent = `${drawnNumbers.length} مسحوب`;
-      hdrDrawnCount.textContent = `${drawnNumbers.length}/${total}`;
-
-      if (drawnNumbers.length === 0) {
-        historyStrip.innerHTML = `<span class="text-[11px] text-emerald-200/45 italic">لم يتم سحب أي رقم بعد...</span>`;
-      } else {
-        historyStrip.innerHTML = [...drawnNumbers].reverse().map((num, idx) => `
-          <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${idx === 0 ? 'bg-amber-400 text-emerald-950 shadow' : 'bg-emerald-900/80 text-emerald-100 border border-emerald-500/30'}">
-            ${num}
-          </span>
-        `).join('');
+        if (drawnNumbers.length === 0) {
+          drawnHistoryList.innerHTML = '<span class="text-[10px] text-emerald-200/50">لم يتم سحب أي رقم بعد...</span>';
+        } else {
+          drawnHistoryList.innerHTML = '';
+          drawnNumbers.slice().reverse().forEach(function (num, idx) {
+            const chip = document.createElement('span');
+            chip.className = idx === 0
+              ? 'px-2 py-0.5 rounded-md bg-amber-400 text-emerald-950 font-black text-[11px] shadow'
+              : 'px-2 py-0.5 rounded-md bg-emerald-800/80 border border-emerald-500/30 text-emerald-100 font-bold text-[11px]';
+            chip.textContent = String(num);
+            drawnHistoryList.appendChild(chip);
+          });
+        }
       }
 
-      if (availablePool.length === 0) {
-        btnDrawNumber.disabled = true;
-        slotStatusText.textContent = '🎉 تم سحب جميع الأرقام!';
-      } else if (!isRolling) {
-        btnDrawNumber.disabled = false;
-      }
-    }
-
-    document.getElementById('btn-apply-range').addEventListener('click', () => {
-      const newMin = parseInt(inputMin.value, 10);
-      const newMax = parseInt(inputMax.value, 10);
-      const newDur = parseInt(selectDuration.value, 10);
-      if (isNaN(newMin) || isNaN(newMax) || newMin >= newMax) {
-        rangeErrorMsg.textContent = 'يجب أن تكون البداية أصغر من النهاية.';
-        rangeErrorMsg.classList.remove('hidden');
-        return;
-      }
-      if (newMax - newMin > 10000) {
-        rangeErrorMsg.textContent = 'الحد الأقصى للنطاق 10,000 رقم.';
-        rangeErrorMsg.classList.remove('hidden');
-        return;
-      }
-      rangeErrorMsg.classList.add('hidden');
-      const applyNow = () => { rangeMin = newMin; rangeMax = newMax; scrollDurationMs = newDur; initNumberPool(); };
-      if (drawnNumbers.length > 0) showConfirm('تغيير النطاق', 'تطبيق النطاق الجديد سيعيد ضبط الأرقام المسحوبة. هل تريد المتابعة؟', applyNow);
-      else applyNow();
-    });
-
-    document.getElementById('btn-reset-session').addEventListener('click', () => {
-      if (drawnNumbers.length === 0) return;
-      showConfirm('تصفير السحب', 'هل تريد مسح الأرقام المسحوبة والبدء من جديد؟', initNumberPool);
-    });
-
-    function triggerDraw() {
-      if (isRolling || availablePool.length === 0) return;
-      isRolling = true;
-      btnDrawNumber.disabled = true;
-      slotBox.classList.remove('winner');
-      slotBox.classList.add('rolling');
-      slotStatusText.textContent = 'جاري السحب العشوائي...';
-
-      // Show suspense state on Question panel if Auto is ON or first draw
-      if (!hasRevealedQuestion || toggleAutoQuestion.checked) {
-        questionWaitingState.classList.add('hidden');
-        questionActiveCard.classList.add('hidden');
-        questionRollingState.classList.remove('hidden');
+      function initNumberPool(keepRangeInputs) {
+        if (!keepRangeInputs) {
+          inputMin.value = String(minNum);
+          inputMax.value = String(maxNum);
+        }
+        availableNumbers = [];
+        for (let n = minNum; n <= maxNum; n++) {
+          availableNumbers.push(n);
+        }
+        drawnNumbers = [];
+        currentWinnerNumber = null;
+        numberDisplay.textContent = '—';
+        numberDisplay.classList.remove('number-spinning', 'number-winner');
+        drawStateLabel.textContent = 'بانتظار السحب';
+        drawHintText.textContent = 'اضغط "اسحب رقماً" أو مفتاح المسافة (Space)';
+        rangeStatusMsg.textContent = 'جاهز (' + minNum + ' – ' + maxNum + ')';
+        rangeStatusMsg.className = 'text-[10px] font-bold text-emerald-300 truncate max-w-[52%]';
+        updatePoolUI();
       }
 
-      const winnerIdx = Math.floor(Math.random() * availablePool.length);
-      const winnerNumber = availablePool.splice(winnerIdx, 1)[0];
-      const startTime = performance.now();
-      let lastTick = startTime;
+      document.getElementById('btn-apply-range').addEventListener('click', function () {
+        if (isSpinning) return;
+        const parsedMin = parseInt(inputMin.value, 10);
+        const parsedMax = parseInt(inputMax.value, 10);
+        if (isNaN(parsedMin) || isNaN(parsedMax) || parsedMin >= parsedMax) {
+          rangeStatusMsg.textContent = '⚠️ تأكد أن البداية أصغر من النهاية';
+          rangeStatusMsg.className = 'text-[10px] font-bold text-rose-300 truncate max-w-[52%]';
+          return;
+        }
+        if (parsedMax - parsedMin > 5000) {
+          rangeStatusMsg.textContent = '⚠️ الحد الأقصى للنطاق 5000 رقم';
+          rangeStatusMsg.className = 'text-[10px] font-bold text-rose-300 truncate max-w-[52%]';
+          return;
+        }
+        minNum = parsedMin;
+        maxNum = parsedMax;
+        initNumberPool(true);
+      });
 
-      function step(now) {
-        const progress = Math.min((now - startTime) / scrollDurationMs, 1);
-        const interval = 40 + Math.pow(progress, 2.4) * 280;
-        if (progress < 1) {
-          if (now - lastTick >= interval) {
-            numberDisplay.textContent = Math.floor(Math.random() * (rangeMax - rangeMin + 1)) + rangeMin;
+      document.getElementById('btn-reset-numbers').addEventListener('click', function () {
+        if (isSpinning) return;
+        openConfirm(
+          'تصفير سجل الأرقام؟',
+          'سيتم إعادة جميع الأرقام في النطاق الحالي (' + minNum + ' إلى ' + maxNum + ') لتصبح متاحة للسحب من جديد.',
+          function () {
+            initNumberPool(true);
+          }
+        );
+      });
+
+      function triggerDraw() {
+        if (isSpinning) return;
+        if (availableNumbers.length === 0) {
+          drawStateLabel.textContent = 'انتهت جميع الأرقام!';
+          drawHintText.textContent = 'اضغط "تصفير الجلسة" أو غيّر النطاق للبدء من جديد';
+          return;
+        }
+
+        isSpinning = true;
+        btnDraw.disabled = true;
+        btnDrawLabel.textContent = 'جاري السحب...';
+        drawStateLabel.textContent = 'جاري التمرير العشوائي...';
+        drawHintText.textContent = 'استعد لظهور الرقم والسؤال!';
+        numberDisplay.classList.remove('number-winner');
+        numberDisplay.classList.add('number-spinning');
+
+        // Pick final non-repeating winner immediately from pool
+        const pickIndex = Math.floor(Math.random() * availableNumbers.length);
+        const winner = availableNumbers.splice(pickIndex, 1)[0];
+
+        const durationMs = parseInt(selectDuration.value, 10) || 4000;
+        const startTime = performance.now();
+        let lastTickTime = 0;
+
+        function animateSpin(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          // Gradually slow down ticks toward the end (40ms -> 220ms)
+          const tickInterval = 40 + Math.pow(progress, 2.2) * 190;
+
+          if (now - lastTickTime >= tickInterval) {
+            lastTickTime = now;
+            const fake = minNum + Math.floor(Math.random() * (maxNum - minNum + 1));
+            numberDisplay.textContent = String(fake);
             playTickSound();
-            lastTick = now;
           }
-          requestAnimationFrame(step);
-        } else {
-          numberDisplay.textContent = winnerNumber;
-          lastWinningNumber = winnerNumber;
-          drawnNumbers.push(winnerNumber);
-          isRolling = false;
-          slotBox.classList.remove('rolling');
-          slotBox.classList.add('winner');
-          slotStatusText.textContent = '🎉 الرقم الفائز هو:';
-          updateNumberUI();
-          playRevealFanfare();
-          launchConfetti();
-          onNumberSettled(winnerNumber);
-        }
-      }
-      requestAnimationFrame(step);
-    }
 
-    btnDrawNumber.addEventListener('click', triggerDraw);
+          if (progress < 1) {
+            requestAnimationFrame(animateSpin);
+          } else {
+            // Finalize Winner
+            isSpinning = false;
+            currentWinnerNumber = winner;
+            drawnNumbers.push(winner);
+            numberDisplay.classList.remove('number-spinning');
+            numberDisplay.textContent = String(winner);
+            void numberDisplay.offsetWidth;
+            numberDisplay.classList.add('number-winner');
 
-    // Spacebar shortcut when no input or modal is active
-    window.addEventListener('keydown', (e) => {
-      if (e.code !== 'Space') return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const anyModalOpen = ['modal-qr-zoom', 'modal-backend-settings', 'modal-wish-detail', 'modal-all-wishes', 'modal-direct-wish', 'modal-confirm']
-        .some(id => !document.getElementById(id).classList.contains('hidden'));
-      if (anyModalOpen || isMobileWishMode()) return;
-      e.preventDefault();
-      triggerDraw();
-    });
+            drawStateLabel.textContent = '🎉 الرقم الفائز';
+            drawHintText.textContent = 'تبقّى ' + availableNumbers.length + ' رقم في الجلسة';
+            btnDraw.disabled = false;
+            btnDrawLabel.textContent = 'اسحب رقماً عشوائياً';
 
-    // =========================================================================
-    // G. PANEL 2: INTERACTIVE QUESTIONS (35 PROOFREAD)
-    // =========================================================================
-    let hasRevealedQuestion = false, currentQuestionIndex = -1;
-    let usedQuestionIndices = new Set(), questionHistory = [], historyCursor = -1;
+            updatePoolUI();
+            playWinFanfare();
+            fireConfetti();
 
-    const toggleAutoQuestion = document.getElementById('toggle-auto-question');
-    const questionWaitingState = document.getElementById('question-waiting-state');
-    const questionRollingState = document.getElementById('question-rolling-state');
-    const questionActiveCard = document.getElementById('question-active-card');
-    const winningNumberBadge = document.getElementById('winning-number-badge');
-    const activeQuestionBadge = document.getElementById('active-question-badge');
-    const questionBadgeTop = document.getElementById('question-badge-top');
-    const hdrQuestionCount = document.getElementById('hdr-question-count');
-    const activeQuestionText = document.getElementById('active-question-text');
-    const allQuestionsUsedBanner = document.getElementById('all-questions-used-banner');
-
-    function displayQuestion(idx, pushHistory = true) {
-      if (idx < 0 || idx >= QUESTIONS.length) return;
-      hasRevealedQuestion = true;
-      currentQuestionIndex = idx;
-      usedQuestionIndices.add(idx);
-
-      if (pushHistory) {
-        questionHistory = questionHistory.slice(0, historyCursor + 1);
-        questionHistory.push(idx);
-        historyCursor = questionHistory.length - 1;
-      }
-
-      questionWaitingState.classList.add('hidden');
-      questionRollingState.classList.add('hidden');
-      questionActiveCard.classList.remove('hidden');
-      questionActiveCard.classList.remove('animate-card-reveal');
-      void questionActiveCard.offsetWidth;
-      questionActiveCard.classList.add('animate-card-reveal');
-
-      if (lastWinningNumber !== null) {
-        winningNumberBadge.textContent = `سؤال الرقم #${lastWinningNumber}`;
-        winningNumberBadge.classList.remove('hidden');
-      }
-
-      activeQuestionBadge.textContent = `${idx + 1} / ${QUESTIONS.length}`;
-      questionBadgeTop.textContent = `سؤال ${idx + 1} من ${QUESTIONS.length}`;
-      hdrQuestionCount.textContent = `${usedQuestionIndices.size}/${QUESTIONS.length}`;
-      activeQuestionText.textContent = QUESTIONS[idx];
-      allQuestionsUsedBanner.classList.toggle('hidden', usedQuestionIndices.size < QUESTIONS.length);
-    }
-
-    function pickUnusedRandomQuestion() {
-      const unused = [];
-      for (let i = 0; i < QUESTIONS.length; i++) if (!usedQuestionIndices.has(i)) unused.push(i);
-      const chosen = unused.length > 0 ? unused[Math.floor(Math.random() * unused.length)] : Math.floor(Math.random() * QUESTIONS.length);
-      displayQuestion(chosen);
-    }
-
-    function onNumberSettled(num) {
-      questionRollingState.classList.add('hidden');
-      if (num !== null) {
-        winningNumberBadge.textContent = `سؤال الرقم #${num}`;
-        winningNumberBadge.classList.remove('hidden');
-      }
-      if (!hasRevealedQuestion || toggleAutoQuestion.checked) {
-        pickUnusedRandomQuestion();
-      } else {
-        questionActiveCard.classList.remove('hidden');
-      }
-    }
-
-    document.getElementById('btn-next-question').addEventListener('click', () => {
-      displayQuestion(!hasRevealedQuestion ? 0 : (currentQuestionIndex + 1) % QUESTIONS.length);
-    });
-    document.getElementById('btn-prev-question').addEventListener('click', () => {
-      if (historyCursor > 0) { historyCursor--; displayQuestion(questionHistory[historyCursor], false); }
-      else if (hasRevealedQuestion) displayQuestion((currentQuestionIndex - 1 + QUESTIONS.length) % QUESTIONS.length);
-    });
-    document.getElementById('btn-random-question').addEventListener('click', pickUnusedRandomQuestion);
-    document.getElementById('btn-reset-questions').addEventListener('click', () => {
-      usedQuestionIndices.clear();
-      allQuestionsUsedBanner.classList.add('hidden');
-      pickUnusedRandomQuestion();
-    });
-
-    // =========================================================================
-    // H. QR CODE GENERATOR (MAIN + FULLSCREEN ZOOM)
-    // =========================================================================
-    const qrcodeBox = document.getElementById('qrcode-box');
-    const qrcodeZoomBox = document.getElementById('qrcode-zoom-box');
-    const qrModeBadge = document.getElementById('qr-mode-badge');
-    const hdrSyncText = document.getElementById('hdr-sync-text');
-    const hdrSyncDot = document.getElementById('hdr-sync-dot');
-    const btnManualSync = document.getElementById('btn-manual-sync');
-
-    function getTargetQrUrl() {
-      if (backendConfig.mode === 'google' && backendConfig.gformUrl.trim()) return backendConfig.gformUrl.trim();
-      if (backendConfig.publicUrl.trim()) {
-        const base = backendConfig.publicUrl.trim();
-        return base.includes('mode=wish') ? base : (base + (base.includes('?') ? '&' : '?') + 'mode=wish');
-      }
-      try {
-        const u = new URL(window.location.href);
-        u.searchParams.set('mode', 'wish');
-        return u.toString();
-      } catch {
-        return window.location.href + '?mode=wish';
-      }
-    }
-
-    function renderQRInto(container, size) {
-      const targetUrl = getTargetQrUrl();
-      container.innerHTML = '';
-      let ok = false;
-      if (typeof QRCode !== 'undefined') {
-        try {
-          new QRCode(container, { text: targetUrl, width: size, height: size, colorDark: '#041a14', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-          ok = true;
-        } catch { ok = false; }
-      }
-      if (!ok) {
-        const img = document.createElement('img');
-        img.alt = 'QR Code';
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=10&data=${encodeURIComponent(targetUrl)}`;
-        container.appendChild(img);
-      }
-    }
-
-    function renderAllQRs() {
-      renderQRInto(qrcodeBox, 220);
-      renderQRInto(qrcodeZoomBox, 340);
-    }
-
-    const modalQrZoom = document.getElementById('modal-qr-zoom');
-    document.getElementById('btn-zoom-qr').addEventListener('click', () => { renderQRInto(qrcodeZoomBox, 340); modalQrZoom.classList.remove('hidden'); });
-    document.getElementById('btn-close-qr-zoom').addEventListener('click', () => modalQrZoom.classList.add('hidden'));
-    modalQrZoom.addEventListener('click', (e) => { if (e.target === modalQrZoom) modalQrZoom.classList.add('hidden'); });
-
-    // =========================================================================
-    // I. DUAL BACKEND ENGINE (GOOGLE GVIZ JSON + CSV FALLBACK & FIREBASE)
-    // =========================================================================
-    let db = null, auth = null, currentUser = null, useFirebase = false;
-    let firebaseWishes = [], googleSheetWishes = [], testWishes = [];
-    let knownWishIds = new Set(), initialLoadDone = false, googlePollTimer = null;
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'festive-widescreen-250';
-
-    function getCombinedWishes() {
-      const primary = backendConfig.mode === 'google' ? googleSheetWishes : firebaseWishes;
-      return [...primary, ...testWishes];
-    }
-
-    function extractSheetInfo(rawUrl) {
-      const trimmed = (rawUrl || '').trim();
-      if (!trimmed) return null;
-      const idMatch = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (!idMatch) return null;
-      const gidMatch = trimmed.match(/[#&?]gid=([0-9]+)/);
-      return { id: idMatch[1], gid: gidMatch ? gidMatch[1] : null };
-    }
-
-    function parseCSV(text) {
-      const rows = []; let row = [], field = '', inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i], next = text[i + 1];
-        if (inQuotes) {
-          if (c === '"' && next === '"') { field += '"'; i++; }
-          else if (c === '"') inQuotes = false;
-          else field += c;
-        } else {
-          if (c === '"') inQuotes = true;
-          else if (c === ',') { row.push(field.trim()); field = ''; }
-          else if (c === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
-          else if (c === '\n' || c === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
-          else field += c;
-        }
-      }
-      if (field.length > 0 || row.length > 0) { row.push(field.trim()); rows.push(row); }
-      return rows;
-    }
-
-    async function fetchGoogleSheetWishes() {
-      const info = extractSheetInfo(backendConfig.gsheetUrl);
-      if (!info) return { ok: false, error: 'رابط Google Sheet غير صالح.' };
-
-      const gidParam = info.gid ? `&gid=${info.gid}` : '';
-      const gvizUrl = `https://docs.google.com/spreadsheets/d/${info.id}/gviz/tq?tqx=out:json${gidParam}&_ts=${Date.now()}`;
-      const csvUrl = `https://docs.google.com/spreadsheets/d/${info.id}/export?format=csv${gidParam}&_ts=${Date.now()}`;
-
-      const cName = Math.max(0, (parseInt(backendConfig.colName, 10) || 2) - 1);
-      const cDept = Math.max(0, (parseInt(backendConfig.colDept, 10) || 3) - 1);
-      const cWish = Math.max(0, (parseInt(backendConfig.colWish, 10) || 4) - 1);
-
-      let rows = null;
-
-      // 1) Try GViz JSON first
-      try {
-        const res = await fetch(gvizUrl, { cache: 'no-store' });
-        if (res.ok) {
-          const text = await res.text();
-          const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?/);
-          if (jsonMatch) {
-            const parsedJson = JSON.parse(jsonMatch[1]);
-            const tableRows = parsedJson?.table?.rows || [];
-            rows = tableRows.map(r => (r.c || []).map(cell => (cell && cell.v !== null && cell.v !== undefined) ? String(cell.v).trim() : ''));
+            // Reveal or advance question automatically if toggle is enabled
+            if (toggleAutoQuestion.checked) {
+              showNextQuestion(winner);
+            } else if (currentQuestionHistoryIdx === -1) {
+              showNextQuestion(winner);
+            } else {
+              questionLinkedNumberEl.textContent = 'الرقم الحالي: #' + winner;
+            }
           }
         }
-      } catch { /* fallback to CSV */ }
 
-      // 2) Fallback to CSV export
-      if (!rows) {
+        requestAnimationFrame(animateSpin);
+      }
+
+      btnDraw.addEventListener('click', triggerDraw);
+
+      // Spacebar shortcut when no input or modal is active
+      window.addEventListener('keydown', function (e) {
+        if (e.code !== 'Space') return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        const modalIds = [
+          'modal-qr-zoom',
+          'modal-backend-settings',
+          'modal-wish-detail',
+          'modal-all-wishes',
+          'modal-direct-wish',
+          'modal-confirm'
+        ];
+        const anyModalOpen = modalIds.some(function (id) {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        if (anyModalOpen) return;
+        e.preventDefault();
+        triggerDraw();
+      });
+
+      // =======================================================================
+      // F. INTERACTIVE 35 QUESTIONS ENGINE (AUTO & MANUAL)
+      // =======================================================================
+      const toggleAutoQuestion = document.getElementById('toggle-auto-question');
+      const questionBadgeEl = document.getElementById('question-badge');
+      const questionLinkedNumberEl = document.getElementById('question-linked-number');
+      const questionWaitingEl = document.getElementById('question-waiting-state');
+      const questionActiveEl = document.getElementById('question-active-state');
+      const questionSubtitleEl = document.getElementById('question-subtitle');
+      const questionTextEl = document.getElementById('question-text');
+      const questionsUsedCountEl = document.getElementById('questions-used-count');
+      const questionsProgressBarEl = document.getElementById('questions-progress-bar');
+
+      let shuffledQuestionIndices = [];
+      let questionHistory = [];
+      let currentQuestionHistoryIdx = -1;
+      let usedQuestionSet = new Set();
+
+      function shuffleQuestionsDeck() {
+        shuffledQuestionIndices = QUESTIONS.map(function (_, idx) { return idx; });
+        for (let i = shuffledQuestionIndices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = shuffledQuestionIndices[i];
+          shuffledQuestionIndices[i] = shuffledQuestionIndices[j];
+          shuffledQuestionIndices[j] = tmp;
+        }
+      }
+
+      function renderQuestionAt(qIndex, linkedNum) {
+        questionWaitingEl.classList.add('hidden');
+        questionActiveEl.classList.remove('hidden');
+        questionActiveEl.classList.remove('question-fade-in');
+        void questionActiveEl.offsetWidth;
+        questionActiveEl.classList.add('question-fade-in');
+
+        usedQuestionSet.add(qIndex);
+        questionBadgeEl.textContent = 'سؤال ' + (qIndex + 1) + ' من ' + QUESTIONS.length;
+        questionTextEl.textContent = QUESTIONS[qIndex];
+
+        if (linkedNum !== null && linkedNum !== undefined) {
+          questionLinkedNumberEl.textContent = 'لصاحب الرقم #' + linkedNum;
+          questionSubtitleEl.textContent = 'سؤال صاحب الرقم #' + linkedNum;
+        } else if (currentWinnerNumber !== null) {
+          questionLinkedNumberEl.textContent = 'لصاحب الرقم #' + currentWinnerNumber;
+          questionSubtitleEl.textContent = 'سؤال صاحب الرقم #' + currentWinnerNumber;
+        } else {
+          questionLinkedNumberEl.textContent = 'عرض يدوي';
+          questionSubtitleEl.textContent = 'سؤال تفاعلي للجمهور';
+        }
+
+        const usedCount = usedQuestionSet.size;
+        questionsUsedCountEl.textContent = String(usedCount);
+        questionsProgressBarEl.style.width = Math.round((usedCount / QUESTIONS.length) * 100) + '%';
+      }
+
+      function pullNextUnusedQuestionIndex() {
+        if (shuffledQuestionIndices.length === 0) {
+          shuffleQuestionsDeck();
+        }
+        return shuffledQuestionIndices.pop();
+      }
+
+      function showNextQuestion(linkedNum) {
+        if (currentQuestionHistoryIdx < questionHistory.length - 1) {
+          currentQuestionHistoryIdx++;
+          renderQuestionAt(questionHistory[currentQuestionHistoryIdx], linkedNum);
+          return;
+        }
+        const nextIdx = pullNextUnusedQuestionIndex();
+        questionHistory.push(nextIdx);
+        currentQuestionHistoryIdx = questionHistory.length - 1;
+        renderQuestionAt(nextIdx, linkedNum);
+      }
+
+      function showPrevQuestion() {
+        if (currentQuestionHistoryIdx > 0) {
+          currentQuestionHistoryIdx--;
+          renderQuestionAt(questionHistory[currentQuestionHistoryIdx], currentWinnerNumber);
+        }
+      }
+
+      function showRandomQuestion() {
+        let randIdx = Math.floor(Math.random() * QUESTIONS.length);
+        if (questionHistory.length > 0 && randIdx === questionHistory[currentQuestionHistoryIdx]) {
+          randIdx = (randIdx + 1) % QUESTIONS.length;
+        }
+        questionHistory = questionHistory.slice(0, currentQuestionHistoryIdx + 1);
+        questionHistory.push(randIdx);
+        currentQuestionHistoryIdx = questionHistory.length - 1;
+        renderQuestionAt(randIdx, currentWinnerNumber);
+      }
+
+      document.getElementById('btn-next-question').addEventListener('click', function () {
+        showNextQuestion(currentWinnerNumber);
+      });
+      document.getElementById('btn-prev-question').addEventListener('click', showPrevQuestion);
+      document.getElementById('btn-random-question').addEventListener('click', showRandomQuestion);
+      document.getElementById('btn-reset-questions').addEventListener('click', function () {
+        usedQuestionSet.clear();
+        questionHistory = [];
+        currentQuestionHistoryIdx = -1;
+        shuffleQuestionsDeck();
+        questionsUsedCountEl.textContent = '0';
+        questionsProgressBarEl.style.width = '0%';
+        questionWaitingEl.classList.remove('hidden');
+        questionActiveEl.classList.add('hidden');
+        questionBadgeEl.textContent = 'سؤال — من ' + QUESTIONS.length;
+      });
+
+      // =======================================================================
+      // G. TREE GEOMETRY ENGINE (260+ ORNAMENT SLOTS ACROSS 18 CURVED ROWS)
+      // =======================================================================
+      function buildTreeSlots() {
+        const slots = [];
+        const rows = 18;
+        const startY = 17; // % from top (below star)
+        const endY = 84;   // % from top (above trunk)
+
+        for (let r = 0; r < rows; r++) {
+          const t = r / (rows - 1);
+          const yBase = startY + t * (endY - startY);
+          // Half-width grows from ~7% near top to ~39% near bottom
+          const halfWidth = 6.5 + Math.pow(t, 0.96) * 32.5;
+          const countInRow = Math.max(2, Math.round(2 + r * 1.48));
+
+          for (let c = 0; c < countInRow; c++) {
+            const frac = countInRow === 1 ? 0.5 : c / (countInRow - 1);
+            const x = 50 - halfWidth + frac * (halfWidth * 2);
+            // Gentle festive garland arc
+            const arcOffset = Math.sin(frac * Math.PI) * 1.8;
+            // Subtle deterministic jitter so tree looks organic
+            const jitterX = (((r * 17 + c * 31) % 7) - 3) * 0.28;
+            const jitterY = (((r * 13 + c * 29) % 5) - 2) * 0.32;
+            slots.push({
+              x: Math.max(10, Math.min(90, x + jitterX)),
+              y: Math.max(15, Math.min(86, yBase + arcOffset + jitterY))
+            });
+          }
+        }
+
+        // Distribute slots evenly across tree height so early wishes spread nicely
+        const ordered = [];
+        const visited = new Set();
+        const step = 7;
+        let idx = 0;
+        while (ordered.length < slots.length) {
+          if (!visited.has(idx)) {
+            visited.add(idx);
+            ordered.push(slots[idx]);
+          }
+          idx = (idx + step) % slots.length;
+          if (visited.has(idx)) {
+            for (let k = 0; k < slots.length; k++) {
+              if (!visited.has(k)) {
+                idx = k;
+                break;
+              }
+            }
+          }
+        }
+        return ordered;
+      }
+
+      const TREE_SLOTS = buildTreeSlots();
+
+      // =======================================================================
+      // H. GOOGLE FORM-ONLY QR CODE GENERATOR (MAIN + FULLSCREEN ZOOM)
+      // =======================================================================
+      const qrcodeBox = document.getElementById('qrcode-box');
+      const qrcodeZoomBox = document.getElementById('qrcode-zoom-box');
+      const qrModeBadge = document.getElementById('qr-mode-badge');
+      const hdrSyncText = document.getElementById('hdr-sync-text');
+      const hdrSyncDot = document.getElementById('hdr-sync-dot');
+      const modalQrZoom = document.getElementById('modal-qr-zoom');
+      const modalBackend = document.getElementById('modal-backend-settings');
+      const gsheetFeedback = document.getElementById('gsheet-feedback');
+
+      function getGoogleFormUrl() {
+        return (backendConfig.gformUrl || '').trim();
+      }
+
+      function openBackendSettingsModal() {
+        document.getElementById('input-gform-url').value = backendConfig.gformUrl || '';
+        document.getElementById('input-gsheet-url').value = backendConfig.gsheetUrl || '';
+        document.getElementById('input-col-name').value = backendConfig.colName || 2;
+        document.getElementById('input-col-dept').value = backendConfig.colDept || 3;
+        document.getElementById('input-col-wish').value = backendConfig.colWish || 4;
+        gsheetFeedback.classList.add('hidden');
+        modalBackend.classList.remove('hidden');
+      }
+
+      function renderQRInto(container, size, isZoom) {
+        const targetUrl = getGoogleFormUrl();
+        container.innerHTML = '';
+
+        // Strictly Google Form only: never generate a placeholder/local QR
+        if (!targetUrl) {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'flex flex-col items-center justify-center gap-2 p-3 text-center text-emerald-950';
+          placeholder.innerHTML =
+            '<div class="' + (isZoom ? 'text-5xl' : 'text-3xl') + '">📋</div>' +
+            '<p class="' + (isZoom ? 'text-base' : 'text-[11px]') + ' font-extrabold leading-snug text-emerald-950">لم يتم ربط رابط Google Form بعد</p>' +
+            '<button type="button" class="btn-gold ' + (isZoom ? 'px-4 py-2 text-sm' : 'px-2.5 py-1.5 text-[10px]') + ' rounded-xl">🔗 إضافة رابط Google Form</button>';
+          placeholder.querySelector('button').addEventListener('click', function () {
+            modalQrZoom.classList.add('hidden');
+            openBackendSettingsModal();
+          });
+          container.appendChild(placeholder);
+          return;
+        }
+
+        let rendered = false;
+        if (typeof window.QRCode !== 'undefined') {
+          try {
+            new window.QRCode(container, {
+              text: targetUrl,
+              width: size,
+              height: size,
+              colorDark: '#041a14',
+              colorLight: '#ffffff',
+              correctLevel: window.QRCode.CorrectLevel.M
+            });
+            rendered = true;
+          } catch (err) {
+            rendered = false;
+          }
+        }
+
+        if (!rendered) {
+          const img = document.createElement('img');
+          img.alt = 'Google Form QR Code';
+          img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=12&data=' + encodeURIComponent(targetUrl);
+          container.appendChild(img);
+        }
+      }
+
+      function renderAllQRs() {
+        renderQRInto(qrcodeBox, 220, false);
+        renderQRInto(qrcodeZoomBox, 340, true);
+      }
+
+      document.getElementById('btn-zoom-qr').addEventListener('click', function () {
+        renderQRInto(qrcodeZoomBox, 340, true);
+        modalQrZoom.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-qr-zoom').addEventListener('click', function () {
+        modalQrZoom.classList.add('hidden');
+      });
+      modalQrZoom.addEventListener('click', function (e) {
+        if (e.target === modalQrZoom) modalQrZoom.classList.add('hidden');
+      });
+      document.getElementById('btn-edit-form-quick').addEventListener('click', openBackendSettingsModal);
+
+      // =======================================================================
+      // I. GOOGLE SHEET CSV AUTO-SYNC ENGINE + WISH STATE
+      // =======================================================================
+      let localWishes = [];
+      let googleSheetWishes = [];
+      let testWishes = [];
+      let knownWishIds = new Set();
+      let initialLoadDone = false;
+      let googlePollTimer = null;
+      let spotlightTimer = null;
+
+      const ornamentsLayer = document.getElementById('ornaments-layer');
+      const treeCapacityBadge = document.getElementById('tree-capacity-badge');
+      const hdrWishesCountEl = document.getElementById('hdr-wishes-count');
+      const latestWishNameEl = document.getElementById('latest-wish-name');
+      const latestWishDeptEl = document.getElementById('latest-wish-dept');
+      const latestWishTextEl = document.getElementById('latest-wish-text');
+      const marqueeTrackEl = document.getElementById('marquee-track');
+      const spotlightToastEl = document.getElementById('wish-spotlight-toast');
+
+      function getCombinedWishes() {
+        return googleSheetWishes.concat(localWishes, testWishes);
+      }
+
+      function extractSheetInfo(rawUrl) {
+        const trimmed = (rawUrl || '').trim();
+        if (!trimmed) return null;
+        const idMatch = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        if (!idMatch) return null;
+        const gidMatch = trimmed.match(/[#&?]gid=([0-9]+)/);
+        return { id: idMatch[1], gid: gidMatch ? gidMatch[1] : null };
+      }
+
+      // Robust RFC-4180 multi-line Arabic CSV parser
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (c === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (c === '"') {
+              inQuotes = false;
+            } else {
+              field += c;
+            }
+          } else {
+            if (c === '"') {
+              inQuotes = true;
+            } else if (c === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (c === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (c === '\n' || c === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += c;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      async function fetchGoogleSheetWishes() {
+        const info = extractSheetInfo(backendConfig.gsheetUrl);
+        if (!info) {
+          return { ok: false, error: 'رابط Google Sheet غير صالح.' };
+        }
+
+        const gidParam = info.gid ? '&gid=' + info.gid : '';
+        const gvizCsvUrl =
+          'https://docs.google.com/spreadsheets/d/' +
+          info.id +
+          '/gviz/tq?tqx=out:csv' +
+          gidParam +
+          '&_ts=' +
+          Date.now();
+
+        let allRows = null;
         try {
-          const res = await fetch(csvUrl, { cache: 'no-store' });
+          const res = await fetch(gvizCsvUrl, { cache: 'no-store' });
           if (res.ok) {
             const text = await res.text();
             if (!text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
-              const allCsvRows = parseCSV(text);
-              rows = allCsvRows.slice(1); // skip header
+              allRows = parseCSV(text);
             }
           }
-        } catch { /* both failed */ }
-      }
+        } catch (err) {
+          allRows = null;
+        }
 
-      if (!rows) {
-        return { ok: false, error: 'تعذر جلب البيانات. تأكد من مشاركة الجدول للعامة (Anyone with the link - Viewer).' };
-      }
+        if (!allRows || allRows.length === 0) {
+          return {
+            ok: false,
+            error: 'تأكد من مشاركة ملف Google Sheet كـ Anyone with the link -> Viewer.'
+          };
+        }
 
-      const parsed = [];
-      rows.forEach((cols, idx) => {
-        const name = (cols[cName] || '').trim();
-        const dept = (cols[cDept] || '').trim();
-        const wish = (cols[cWish] || '').trim();
-        if (!name && !wish) return;
-        parsed.push({
-          id: `gs-${idx}-${name.slice(0, 8)}`,
-          name: name || 'طالب',
-          department: dept || 'مشارك',
-          wish: wish || 'أمنية سعيدة ✨',
-          style: STYLE_KEYS[idx % STYLE_KEYS.length],
-          createdAtMs: Date.now() - (rows.length - idx) * 1000,
-          source: 'Google Sheet'
+        const dataRows = allRows.slice(1);
+        const cName = Math.max(0, (parseInt(backendConfig.colName, 10) || 2) - 1);
+        const cDept = Math.max(0, (parseInt(backendConfig.colDept, 10) || 3) - 1);
+        const cWish = Math.max(0, (parseInt(backendConfig.colWish, 10) || 4) - 1);
+
+        const parsed = [];
+        dataRows.forEach(function (cols, idx) {
+          const name = (cols[cName] || '').trim();
+          const dept = (cols[cDept] || '').trim();
+          const wish = (cols[cWish] || '').trim();
+          if (!name && !wish) return;
+          parsed.push({
+            id: 'gs-' + idx + '-' + name.slice(0, 12),
+            name: name || 'طالب',
+            department: dept || 'مشارك',
+            wish: wish || 'أمنية سعيدة ✨',
+            style: STYLE_KEYS[idx % STYLE_KEYS.length],
+            createdAtMs: Date.now() - (dataRows.length - idx) * 1000,
+            source: 'Google Sheet'
+          });
         });
-      });
 
-      googleSheetWishes = parsed;
-      handleWishesUpdated();
-      return { ok: true, count: parsed.length };
-    }
-
-    function startGooglePolling() {
-      stopGooglePolling();
-      btnManualSync.classList.remove('hidden');
-      fetchGoogleSheetWishes();
-      googlePollTimer = setInterval(fetchGoogleSheetWishes, 5000);
-    }
-    function stopGooglePolling() {
-      if (googlePollTimer) { clearInterval(googlePollTimer); googlePollTimer = null; }
-      btnManualSync.classList.add('hidden');
-    }
-
-    async function initFirebase() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-          const app = initializeApp(cfg);
-          auth = getAuth(app);
-          db = getFirestore(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            currentUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
-          } else {
-            currentUser = (await signInAnonymously(auth)).user;
-          }
-          if (currentUser) {
-            useFirebase = true;
-            const wishesCol = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
-            onSnapshot(wishesCol, (snap) => {
-              const arr = [];
-              snap.forEach((dSnap) => {
-                const d = dSnap.data();
-                arr.push({
-                  id: dSnap.id,
-                  name: d.name || 'طالب',
-                  department: d.department || '',
-                  wish: d.wish || '',
-                  style: ORNAMENT_STYLES[d.style] ? d.style : 'gold',
-                  createdAtMs: d.createdAtMs || (d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now()),
-                  source: 'Firebase مباشر'
-                });
-              });
-              arr.sort((a, b) => a.createdAtMs - b.createdAtMs);
-              firebaseWishes = arr.slice(-300);
-              if (backendConfig.mode === 'firebase') handleWishesUpdated();
-            }, (err) => console.error('Firestore error:', err));
-          }
-        } catch (err) { console.error('Firebase init fallback:', err); }
-      }
-    }
-
-    async function submitWishToBackend(wishObj) {
-      const payload = {
-        name: wishObj.name, department: wishObj.department,
-        wish: wishObj.wish, style: wishObj.style || 'gold',
-        createdAtMs: Date.now()
-      };
-      if (useFirebase && db && currentUser) {
-        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'wishes'), { ...payload, createdAt: serverTimestamp() });
-      } else {
-        firebaseWishes.push({ id: 'local-' + Date.now(), ...payload, source: 'إضافة مباشرة' });
+        googleSheetWishes = parsed;
         handleWishesUpdated();
+        return { ok: true, count: parsed.length };
       }
-    }
 
-    function applyActiveBackendMode() {
-      renderAllQRs();
-      if (backendConfig.mode === 'google' && backendConfig.gsheetUrl.trim()) {
-        hdrSyncText.textContent = 'Google Sheet (كل 5ث)';
-        hdrSyncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        qrModeBadge.textContent = '✅ متصل بـ Google Form';
-        startGooglePolling();
-      } else {
+      function startGooglePolling() {
         stopGooglePolling();
-        hdrSyncText.textContent = useFirebase ? 'Firebase مباشر' : 'وضع محلي';
-        hdrSyncDot.className = useFirebase ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-400';
-        qrModeBadge.textContent = useFirebase ? '🔥 متصل بـ Firebase مباشر' : '⚙️ وضع تجريبي - اضبط الربط';
+        fetchGoogleSheetWishes();
+        googlePollTimer = setInterval(fetchGoogleSheetWishes, 5000);
+      }
+
+      function stopGooglePolling() {
+        if (googlePollTimer) {
+          clearInterval(googlePollTimer);
+          googlePollTimer = null;
+        }
+      }
+
+      function submitLocalStageWish(wishObj) {
+        localWishes.push({
+          id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: wishObj.name,
+          department: wishObj.department,
+          wish: wishObj.wish,
+          style: wishObj.style || 'gold',
+          createdAtMs: Date.now(),
+          source: 'إضافة مباشرة'
+        });
         handleWishesUpdated();
       }
-    }
 
-    // =========================================================================
-    // J. TREE RENDERER (250+ ADAPTIVE), SPOTLIGHT, LATEST CARD & MARQUEE
-    // =========================================================================
-    const ornamentsLayer = document.getElementById('ornaments-layer');
-    const hdrWishesCount = document.getElementById('hdr-wishes-count');
-    const treeEmptyHint = document.getElementById('tree-empty-hint');
-    const spotlightBanner = document.getElementById('spotlight-banner');
-    const marqueeTrack = document.getElementById('marquee-track');
-    let spotlightTimer = null;
+      function applyGoogleSyncState() {
+        renderAllQRs();
+        const hasForm = Boolean(getGoogleFormUrl());
+        const hasSheet = Boolean((backendConfig.gsheetUrl || '').trim());
 
-    function escapeHTML(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
-    }
+        if (hasForm) {
+          qrModeBadge.textContent = '✅ متصل بـ Google Form';
+          qrModeBadge.className = 'w-full px-2 py-1 rounded-lg bg-black/40 border border-emerald-400/35 text-[10px] font-bold text-emerald-200 truncate';
+        } else {
+          qrModeBadge.textContent = '⚙️ غير مرتبط بـ Google Form بعد';
+          qrModeBadge.className = 'w-full px-2 py-1 rounded-lg bg-black/40 border border-amber-400/35 text-[10px] font-bold text-amber-200 truncate';
+        }
 
-    function handleWishesUpdated() {
-      const all = getCombinedWishes();
-      const newlyAddedIds = new Set();
-      let latestNew = null;
-
-      if (initialLoadDone) {
-        for (const w of all) {
-          if (!knownWishIds.has(w.id)) { newlyAddedIds.add(w.id); latestNew = w; }
+        if (hasSheet) {
+          hdrSyncText.textContent = 'متصل بـ Google Sheet (كل 5ث)';
+          hdrSyncDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          startGooglePolling();
+        } else {
+          stopGooglePolling();
+          hdrSyncText.textContent = hasForm ? 'QR جاهز (أضف Sheet للمزامنة)' : 'غير مهيأ';
+          hdrSyncDot.className = hasForm
+            ? 'w-2 h-2 rounded-full bg-emerald-400'
+            : 'w-2 h-2 rounded-full bg-amber-400';
+          handleWishesUpdated();
         }
       }
-      knownWishIds = new Set(all.map(w => w.id));
-      initialLoadDone = true;
 
-      renderTree(all, newlyAddedIds);
-      updateLatestWishCard(all);
-      updateMarquee(all);
-      renderGallery(all, document.getElementById('input-search-wishes').value);
-
-      if (latestNew && !isMobileWishMode() && newlyAddedIds.size <= 3) {
-        showSpotlight(latestNew);
-        playWishChime();
+      // =======================================================================
+      // J. WISH TREE RENDERER, SPOTLIGHT TOAST & MARQUEE TICKER
+      // =======================================================================
+      function showSpotlight(wish) {
+        document.getElementById('toast-name').textContent = wish.name;
+        document.getElementById('toast-dept').textContent = wish.department;
+        document.getElementById('toast-wish').textContent = wish.wish;
+        spotlightToastEl.classList.remove('hidden');
+        if (spotlightTimer) clearTimeout(spotlightTimer);
+        spotlightTimer = setTimeout(function () {
+          spotlightToastEl.classList.add('hidden');
+        }, 5500);
       }
-    }
 
-    function renderTree(wishes, newlyAddedIds = new Set()) {
-      hdrWishesCount.textContent = `${wishes.length}/250`;
-      ornamentsLayer.innerHTML = '';
-      if (wishes.length === 0) { treeEmptyHint.classList.remove('hidden'); return; }
-      treeEmptyHint.classList.add('hidden');
+      function getInitials(name) {
+        const clean = (name || '').trim();
+        if (!clean) return '★';
+        return clean.charAt(0);
+      }
 
-      const count = wishes.length;
-      const sizePx = count <= 40 ? 22 : (count <= 120 ? 17 : 13);
-      const showEmoji = count <= 100;
-      const visible = wishes.slice(-TREE_SLOTS.length);
-      const frag = document.createDocumentFragment();
+      function renderTreeOrnaments(wishes, newlyAddedIds) {
+        ornamentsLayer.innerHTML = '';
+        const count = wishes.length;
+        // Adaptive ornament sizing for 1 -> 260+ wishes
+        let sizePx = 28;
+        let fontPx = 11;
+        if (count > 180) {
+          sizePx = 13;
+          fontPx = 7;
+        } else if (count > 110) {
+          sizePx = 16;
+          fontPx = 8;
+        } else if (count > 60) {
+          sizePx = 19;
+          fontPx = 9;
+        } else if (count > 25) {
+          sizePx = 23;
+          fontPx = 10;
+        }
 
-      visible.forEach((wish, idx) => {
-        const slot = TREE_SLOTS[idx];
-        const sc = ORNAMENT_STYLES[wish.style] || ORNAMENT_STYLES.gold;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `ornament-item flex items-center justify-center rounded-full focus:outline-none ${newlyAddedIds.has(wish.id) ? 'newly-added' : ''}`;
-        btn.style.left = `${slot.x}%`;
-        btn.style.top = `${slot.y}%`;
-        btn.style.width = `${sizePx}px`;
-        btn.style.height = `${sizePx}px`;
-        btn.style.background = sc.bg;
-        btn.style.border = `1.5px solid ${sc.border}`;
-        btn.style.boxShadow = `0 2px 6px rgba(0,0,0,0.45), 0 0 5px ${sc.border}66`;
-        btn.style.animationDelay = `${(idx % 6) * 0.45}s`;
-        btn.innerHTML = `
-          ${showEmoji ? `<span style="font-size:${Math.round(sizePx * 0.54)}px;line-height:1;">${sc.icon}</span>` : ''}
-          <span class="ornament-tooltip">${escapeHTML(wish.name)}${wish.department ? ' • ' + escapeHTML(wish.department) : ''}</span>
-        `;
-        btn.addEventListener('click', () => openWishDetailModal(wish));
-        frag.appendChild(btn);
+        const visibleWishes = wishes.slice(0, TREE_SLOTS.length);
+        const frag = document.createDocumentFragment();
+
+        visibleWishes.forEach(function (w, idx) {
+          const slot = TREE_SLOTS[idx];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const styleClass = 'style-' + (STYLE_KEYS.indexOf(w.style) >= 0 ? w.style : STYLE_KEYS[idx % STYLE_KEYS.length]);
+          btn.className = 'ornament-btn ' + styleClass + (newlyAddedIds.has(w.id) ? ' ornament-new' : '');
+          btn.style.left = slot.x.toFixed(2) + '%';
+          btn.style.top = slot.y.toFixed(2) + '%';
+          btn.style.width = sizePx + 'px';
+          btn.style.height = sizePx + 'px';
+          btn.style.fontSize = fontPx + 'px';
+          btn.style.animationDelay = ((idx % 12) * 0.25) + 's';
+          btn.title = w.name + ' (' + w.department + '): ' + w.wish;
+          btn.textContent = getInitials(w.name);
+          btn.addEventListener('click', function () {
+            openWishDetailModal(w);
+          });
+          frag.appendChild(btn);
+        });
+
+        ornamentsLayer.appendChild(frag);
+      }
+
+      function renderMarquee(wishes) {
+        if (!wishes.length) {
+          marqueeTrackEl.innerHTML =
+            '<span>✨ امسح كود Google Form الظاهر على الشاشة واكتب اسمك والقسم وأمنيتك لتظهر هنا وعلى الشجرة فوراً! 🎄</span>' +
+            '<span>✨ امسح كود Google Form الظاهر على الشاشة واكتب اسمك والقسم وأمنيتك لتظهر هنا وعلى الشجرة فوراً! 🎄</span>';
+          return;
+        }
+
+        const latestSlice = wishes.slice(-30).reverse();
+        const itemsHtml = latestSlice.map(function (w) {
+          return (
+            '<span class="inline-flex items-center gap-1.5">' +
+            '<span class="text-amber-300">⭐</span>' +
+            '<strong class="text-amber-200">' + escapeHtml(w.name) + '</strong>' +
+            '<span class="text-emerald-300/80">(' + escapeHtml(w.department) + '):</span>' +
+            '<span>' + escapeHtml(w.wish) + '</span>' +
+            '</span>'
+          );
+        }).join('<span class="text-amber-400/50">•</span>');
+
+        marqueeTrackEl.innerHTML = itemsHtml + '<span class="text-amber-400/50">•</span>' + itemsHtml;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function handleWishesUpdated() {
+        const wishes = getCombinedWishes();
+        const newlyAddedIds = new Set();
+        let latestNew = null;
+
+        wishes.forEach(function (w) {
+          if (!knownWishIds.has(w.id)) {
+            if (initialLoadDone) {
+              newlyAddedIds.add(w.id);
+              latestNew = w;
+            }
+            knownWishIds.add(w.id);
+          }
+        });
+        initialLoadDone = true;
+
+        hdrWishesCountEl.textContent = String(wishes.length);
+        treeCapacityBadge.textContent = wishes.length + ' / 250+ ميدالية';
+
+        if (wishes.length > 0) {
+          const newest = wishes[wishes.length - 1];
+          latestWishNameEl.textContent = newest.name;
+          latestWishDeptEl.textContent = newest.department;
+          latestWishTextEl.textContent = newest.wish;
+        } else {
+          latestWishNameEl.textContent = 'بانتظار أول مشاركة...';
+          latestWishDeptEl.textContent = '';
+          latestWishTextEl.textContent = 'امسح كود Google Form أعلاه أو اضغط "إضافة أمنية" لتظهر هنا وعلى الشجرة فوراً.';
+        }
+
+        renderTreeOrnaments(wishes, newlyAddedIds);
+        renderMarquee(wishes);
+
+        if (!document.getElementById('modal-all-wishes').classList.contains('hidden')) {
+          renderWishesGallery();
+        }
+
+        if (latestNew && newlyAddedIds.size <= 3) {
+          showSpotlight(latestNew);
+          playWishChime();
+        }
+      }
+
+      // =======================================================================
+      // K. MODALS WIRING (SETTINGS, DETAIL, GALLERY, DIRECT FORM, CAPACITY TEST)
+      // =======================================================================
+      const modalWishDetail = document.getElementById('modal-wish-detail');
+      const modalAllWishes = document.getElementById('modal-all-wishes');
+      const modalDirectWish = document.getElementById('modal-direct-wish');
+
+      function openWishDetailModal(wish) {
+        const preview = document.getElementById('detail-ornament-preview');
+        const styleClass = 'style-' + (STYLE_KEYS.indexOf(wish.style) >= 0 ? wish.style : 'gold');
+        preview.className = 'w-16 h-16 rounded-full mx-auto flex items-center justify-center text-2xl font-black shadow-xl border-2 border-white/70 ' + styleClass;
+        preview.textContent = getInitials(wish.name);
+
+        document.getElementById('detail-wish-name').textContent = wish.name;
+        document.getElementById('detail-wish-dept').textContent = wish.department;
+        document.getElementById('detail-wish-text').textContent = wish.wish;
+        document.getElementById('detail-wish-source').textContent = 'المصدر: ' + (wish.source || 'Google Sheet');
+        modalWishDetail.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-close-wish-detail').addEventListener('click', function () {
+        modalWishDetail.classList.add('hidden');
       });
-      ornamentsLayer.appendChild(frag);
-    }
+      modalWishDetail.addEventListener('click', function (e) {
+        if (e.target === modalWishDetail) modalWishDetail.classList.add('hidden');
+      });
 
-    function updateLatestWishCard(wishes) {
-      if (wishes.length === 0) {
-        document.getElementById('latest-wish-name').textContent = 'بانتظار أول مشاركة...';
-        document.getElementById('latest-wish-dept').textContent = '';
-        document.getElementById('latest-wish-text').textContent = 'امسح الرمز أعلاه أو اضغط "إضافة أمنية" لتظهر هنا وعلى الشجرة فوراً.';
-        return;
-      }
-      const last = wishes[wishes.length - 1];
-      document.getElementById('latest-wish-name').textContent = last.name;
-      document.getElementById('latest-wish-dept').textContent = last.department || '';
-      document.getElementById('latest-wish-text').textContent = last.wish;
-    }
+      // Backend Settings Modal (Google Form & Sheet Only)
+      document.getElementById('btn-open-backend-settings').addEventListener('click', openBackendSettingsModal);
+      document.getElementById('btn-close-backend-settings').addEventListener('click', function () {
+        modalBackend.classList.add('hidden');
+      });
+      modalBackend.addEventListener('click', function (e) {
+        if (e.target === modalBackend) modalBackend.classList.add('hidden');
+      });
 
-    function updateMarquee(wishes) {
-      if (wishes.length === 0) return;
-      const items = wishes.slice(-30).reverse().map(w =>
-        `<span>✨ <strong class="text-amber-300">${escapeHTML(w.name)}</strong> ${w.department ? `<span class="text-emerald-200/80">(${escapeHTML(w.department)})</span>` : ''}: ${escapeHTML(w.wish)}</span>`
-      ).join('');
-      marqueeTrack.innerHTML = items + items;
-    }
-
-    function showSpotlight(wish) {
-      const sc = ORNAMENT_STYLES[wish.style] || ORNAMENT_STYLES.gold;
-      const iconEl = document.getElementById('spotlight-icon');
-      iconEl.style.background = sc.bg;
-      iconEl.textContent = sc.icon;
-      document.getElementById('spotlight-name').textContent = wish.name;
-      document.getElementById('spotlight-dept').textContent = wish.department ? `(${wish.department})` : '';
-      document.getElementById('spotlight-wish').textContent = wish.wish;
-      spotlightBanner.classList.remove('hidden');
-      if (spotlightTimer) clearTimeout(spotlightTimer);
-      spotlightTimer = setTimeout(() => spotlightBanner.classList.add('hidden'), 7000);
-    }
-    document.getElementById('btn-close-spotlight').addEventListener('click', () => spotlightBanner.classList.add('hidden'));
-
-    // =========================================================================
-    // K. MODALS: DETAIL, GALLERY + CSV, BACKEND SETTINGS, DIRECT ADD
-    // =========================================================================
-    const modalWishDetail = document.getElementById('modal-wish-detail');
-    function openWishDetailModal(wish) {
-      const sc = ORNAMENT_STYLES[wish.style] || ORNAMENT_STYLES.gold;
-      const b = document.getElementById('detail-ornament-badge');
-      b.style.background = sc.bg; b.textContent = sc.icon;
-      document.getElementById('detail-name').textContent = wish.name;
-      document.getElementById('detail-meta').textContent = wish.department || 'مشارك';
-      document.getElementById('detail-message').textContent = wish.wish;
-      document.getElementById('detail-source').textContent = `🎄 ${wish.source || 'شجرة الأمنيات'}`;
-      document.getElementById('detail-time').textContent = wish.createdAtMs ? new Date(wish.createdAtMs).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) : '';
-      modalWishDetail.classList.remove('hidden');
-    }
-    document.getElementById('btn-close-wish-detail').addEventListener('click', () => modalWishDetail.classList.add('hidden'));
-    modalWishDetail.addEventListener('click', (e) => { if (e.target === modalWishDetail) modalWishDetail.classList.add('hidden'); });
-
-    // Gallery
-    const modalAllWishes = document.getElementById('modal-all-wishes');
-    const allWishesGrid = document.getElementById('all-wishes-grid');
-    const inputSearchWishes = document.getElementById('input-search-wishes');
-
-    function renderGallery(wishes, query = '') {
-      const q = (query || '').trim().toLowerCase();
-      const filtered = q ? wishes.filter(w =>
-        (w.name || '').toLowerCase().includes(q) || (w.department || '').toLowerCase().includes(q) || (w.wish || '').toLowerCase().includes(q)
-      ) : wishes;
-      document.getElementById('gallery-count').textContent = filtered.length;
-      if (filtered.length === 0) {
-        allWishesGrid.innerHTML = `<p class="col-span-full text-center text-sm text-emerald-200/60 py-10">لا توجد أمنيات مطابقة.</p>`;
-        return;
-      }
-      allWishesGrid.innerHTML = [...filtered].reverse().map(w => {
-        const sc = ORNAMENT_STYLES[w.style] || ORNAMENT_STYLES.gold;
-        return `
-          <div class="p-3.5 rounded-2xl bg-black/35 border border-amber-400/20 flex items-start gap-3 cursor-pointer hover:border-amber-400/55" data-gid="${escapeHTML(w.id)}">
-            <div class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-base border border-white/40" style="background:${sc.bg};">${sc.icon}</div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="font-extrabold text-amber-300 text-xs sm:text-sm truncate">${escapeHTML(w.name)}</h4>
-                <span class="text-[10px] text-emerald-200/70 shrink-0">${escapeHTML(w.department)}</span>
-              </div>
-              <p class="text-xs sm:text-sm text-white/95 mt-1 leading-relaxed">${escapeHTML(w.wish)}</p>
-            </div>
-          </div>`;
-      }).join('');
-      allWishesGrid.querySelectorAll('[data-gid]').forEach(el => {
-        el.addEventListener('click', () => {
-          const found = getCombinedWishes().find(x => x.id === el.dataset.gid);
-          if (found) openWishDetailModal(found);
+      document.querySelectorAll('.backend-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetTab = btn.dataset.btab;
+          document.querySelectorAll('.backend-tab').forEach(function (b) {
+            const active = b.dataset.btab === targetTab;
+            b.classList.toggle('bg-amber-400', active);
+            b.classList.toggle('text-emerald-950', active);
+            b.classList.toggle('text-emerald-100', !active);
+          });
+          document.getElementById('btab-google').classList.toggle('hidden', targetTab !== 'google');
+          document.getElementById('btab-test').classList.toggle('hidden', targetTab !== 'test');
         });
       });
-    }
 
-    inputSearchWishes.addEventListener('input', () => renderGallery(getCombinedWishes(), inputSearchWishes.value));
-    document.getElementById('btn-open-wishes-gallery').addEventListener('click', () => { renderGallery(getCombinedWishes(), inputSearchWishes.value); modalAllWishes.classList.remove('hidden'); });
-    document.getElementById('btn-close-wishes-gallery').addEventListener('click', () => modalAllWishes.classList.add('hidden'));
+      async function saveAndSyncGoogleSettings() {
+        backendConfig.gformUrl = document.getElementById('input-gform-url').value.trim();
+        backendConfig.gsheetUrl = document.getElementById('input-gsheet-url').value.trim();
+        backendConfig.colName = parseInt(document.getElementById('input-col-name').value, 10) || 2;
+        backendConfig.colDept = parseInt(document.getElementById('input-col-dept').value, 10) || 3;
+        backendConfig.colWish = parseInt(document.getElementById('input-col-wish').value, 10) || 4;
+        saveSettings();
+        renderAllQRs();
 
-    document.getElementById('btn-export-csv').addEventListener('click', () => {
-      const lines = ['"الاسم","المرحلة والقسم","الأمنية","المصدر"'];
-      getCombinedWishes().forEach(w => {
-        lines.push([w.name, w.department, w.wish, w.source || ''].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-      });
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wishes_${Date.now()}.csv`; a.click();
-    });
+        if (!backendConfig.gsheetUrl) {
+          gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-emerald-950/80 text-emerald-200';
+          gsheetFeedback.textContent = backendConfig.gformUrl
+            ? '✅ تم حفظ رابط Google Form وتوليد كود الـ QR! أضف رابط Google Sheet لجلب الأمنيات تلقائياً.'
+            : 'تم حفظ الإعدادات.';
+          applyGoogleSyncState();
+          return;
+        }
 
-    // Backend Settings Modal
-    const modalBackend = document.getElementById('modal-backend-settings');
-    const gsheetFeedback = document.getElementById('gsheet-feedback');
-    document.getElementById('btn-open-backend-settings').addEventListener('click', () => {
-      document.getElementById('input-gform-url').value = backendConfig.gformUrl;
-      document.getElementById('input-gsheet-url').value = backendConfig.gsheetUrl;
-      document.getElementById('input-col-name').value = backendConfig.colName;
-      document.getElementById('input-col-dept').value = backendConfig.colDept;
-      document.getElementById('input-col-wish').value = backendConfig.colWish;
-      document.getElementById('input-public-url').value = backendConfig.publicUrl;
-      gsheetFeedback.classList.add('hidden');
-      modalBackend.classList.remove('hidden');
-    });
-    document.getElementById('btn-close-backend-settings').addEventListener('click', () => modalBackend.classList.add('hidden'));
-    btnManualSync.addEventListener('click', fetchGoogleSheetWishes);
+        gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-amber-500/20 text-amber-200';
+        gsheetFeedback.textContent = 'جاري الاتصال بـ Google Sheet وجلب الأمنيات...';
 
-    document.querySelectorAll('.backend-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const t = btn.dataset.btab;
-        document.querySelectorAll('.backend-tab').forEach(b => {
-          const active = b.dataset.btab === t;
-          b.classList.toggle('bg-amber-400', active); b.classList.toggle('text-emerald-950', active); b.classList.toggle('text-emerald-100', !active);
-        });
-        document.getElementById('btab-google').classList.toggle('hidden', t !== 'google');
-        document.getElementById('btab-firebase').classList.toggle('hidden', t !== 'firebase');
-        document.getElementById('btab-test').classList.toggle('hidden', t !== 'test');
-      });
-    });
-
-    document.getElementById('btn-save-google-backend').addEventListener('click', async () => {
-      backendConfig.mode = 'google';
-      backendConfig.gformUrl = document.getElementById('input-gform-url').value.trim();
-      backendConfig.gsheetUrl = document.getElementById('input-gsheet-url').value.trim();
-      backendConfig.colName = parseInt(document.getElementById('input-col-name').value, 10) || 2;
-      backendConfig.colDept = parseInt(document.getElementById('input-col-dept').value, 10) || 3;
-      backendConfig.colWish = parseInt(document.getElementById('input-col-wish').value, 10) || 4;
-      saveSettings();
-
-      gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-amber-500/20 text-amber-200';
-      gsheetFeedback.textContent = 'جاري اختبار الاتصال بـ Google Sheet...';
-      renderAllQRs();
-      const res = await fetchGoogleSheetWishes();
-      if (res.ok) {
-        gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-emerald-950/80 text-emerald-200';
-        gsheetFeedback.textContent = `✅ تم الربط بنجاح! تم جلب ${res.count} أمنية وسيتم التحديث كل 5 ثوانٍ.`;
-        applyActiveBackendMode();
-      } else {
-        gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-rose-950/80 text-rose-200';
-        gsheetFeedback.textContent = `❌ ${res.error}`;
+        const res = await fetchGoogleSheetWishes();
+        if (res.ok) {
+          gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-emerald-950/80 text-emerald-200';
+          gsheetFeedback.textContent = '✅ تم الربط بنجاح! تم جلب ' + res.count + ' أمنية وسيتم التحديث تلقائياً كل 5 ثوانٍ.';
+          applyGoogleSyncState();
+        } else {
+          gsheetFeedback.className = 'rounded-xl p-2.5 text-xs font-bold bg-rose-950/80 text-rose-200';
+          gsheetFeedback.textContent = '❌ ' + res.error;
+        }
       }
-    });
 
-    document.getElementById('btn-save-firebase-backend').addEventListener('click', () => {
-      backendConfig.mode = 'firebase';
-      backendConfig.publicUrl = document.getElementById('input-public-url').value.trim();
-      saveSettings();
-      applyActiveBackendMode();
-      modalBackend.classList.add('hidden');
-    });
-    document.getElementById('btn-preview-mobile-form').addEventListener('click', () => window.open(getTargetQrUrl(), '_blank'));
+      document.getElementById('btn-save-google-backend').addEventListener('click', saveAndSyncGoogleSettings);
+      document.getElementById('btn-sync-now-modal').addEventListener('click', saveAndSyncGoogleSettings);
 
-    // Capacity Stress Test
-    const SAMPLE_NAMES = ['علي حسين', 'زهراء كريم', 'مصطفى أحمد', 'نور الهدى', 'حسين علاء', 'مريم سعد', 'يوسف حيدر', 'فاطمة محمد', 'أحمد جاسم', 'سارة علي'];
-    const SAMPLE_DEPTS = ['التحليلات - مرحلة 1', 'التحليلات - مرحلة 2', 'التحليلات - مرحلة 3', 'التحليلات - مرحلة 4'];
-    const SAMPLE_WISHES = ['أتمنى للجميع عاماً مليئاً بالنجاح والتفوق ✨', 'أحلى دفعة وأجمل ذكريات جامعية 🎄', 'يارب التخرج بامتياز وتحقيق كل الأحلام 🌟', 'كل عام وأنتم بخير يا أروع زملاء ❤️'];
+      // Capacity Test Buttons (50 / 250 Sample Wishes)
+      const SAMPLE_NAMES = [
+        'علي حسين', 'زهراء كريم', 'محمد جاسم', 'نور الهدى', 'مصطفى عادل', 'فاطمة علي',
+        'حيدر صباح', 'مريم حامد', 'سجاد مهدي', 'زينب قاسم', 'أحمد فاضل', 'سارة نبيل',
+        'عبدالله رائد', 'تبارك سالم', 'يوسف علاء', 'دانية طارق', 'مرتضى وليد', 'آية مهند'
+      ];
+      const SAMPLE_DEPTS = [
+        'التحليلات المرضية - المرحلة الأولى',
+        'التحليلات المرضية - المرحلة الثانية',
+        'تقنيات التخدير - المرحلة الأولى',
+        'تقنيات الأشعة - المرحلة الثانية',
+        'تقنيات البصريات - المرحلة الثالثة',
+        'صحة المجتمع - المرحلة الرابعة'
+      ];
+      const SAMPLE_WISHES = [
+        'أتمنى عاماً دراسياً مليئاً بالنجاح والتفوق للجميع ✨',
+        'كل التوفيق لدفعتنا الحلوة وإن شاء الله التخرج بامتياز 🎓',
+        'ذكريات جميلة مع أروع زملاء وأساتذة 💚',
+        'يا رب تكون سنة خير وبركة وتحقيق لكل أحلامنا 🌟',
+        'أتمنى نبقى دائماً قلب واحد ودفعة مميزة 🎄',
+        'نجاح دائم ومستقبل مشرق لجميع طلبة التقنيات الصحية والطبية!'
+      ];
 
-    function generateTestWishes(n) {
-      testWishes = Array.from({ length: n }, (_, i) => ({
-        id: `test-${i}-${Date.now()}`,
-        name: `${SAMPLE_NAMES[i % SAMPLE_NAMES.length]} #${i + 1}`,
-        department: SAMPLE_DEPTS[i % SAMPLE_DEPTS.length],
-        wish: SAMPLE_WISHES[i % SAMPLE_WISHES.length],
-        style: STYLE_KEYS[i % STYLE_KEYS.length],
-        createdAtMs: Date.now() - i * 1000,
-        source: 'اختبار سعة'
-      }));
-      handleWishesUpdated();
-      modalBackend.classList.add('hidden');
-    }
-    document.getElementById('btn-test-50').addEventListener('click', () => generateTestWishes(50));
-    document.getElementById('btn-test-250').addEventListener('click', () => generateTestWishes(250));
-    document.getElementById('btn-clear-test-wishes').addEventListener('click', () => { testWishes = []; handleWishesUpdated(); modalBackend.classList.add('hidden'); });
+      function generateTestWishes(count) {
+        testWishes = [];
+        for (let i = 0; i < count; i++) {
+          testWishes.push({
+            id: 'test-' + i + '-' + Date.now(),
+            name: SAMPLE_NAMES[i % SAMPLE_NAMES.length] + ' #' + (i + 1),
+            department: SAMPLE_DEPTS[i % SAMPLE_DEPTS.length],
+            wish: SAMPLE_WISHES[i % SAMPLE_WISHES.length],
+            style: STYLE_KEYS[i % STYLE_KEYS.length],
+            createdAtMs: Date.now() - (count - i) * 500,
+            source: 'أمنية تجريبية'
+          });
+        }
+        handleWishesUpdated();
+        modalBackend.classList.add('hidden');
+      }
 
-    // =========================================================================
-    // L. SHARED WISH FORM (MOBILE ?mode=wish & DIRECT ADD MODAL)
-    // =========================================================================
-    function wireWishForm(containerId, prefix, onSuccess) {
-      const styleOptions = Object.entries(ORNAMENT_STYLES).map(([key, cfg], idx) => `
-        <label class="cursor-pointer flex flex-col items-center gap-1">
-          <input type="radio" name="${prefix}-style" value="${key}" ${idx === 0 ? 'checked' : ''} class="sr-only peer" />
-          <span class="w-9 h-9 rounded-full flex items-center justify-center text-base border-2 border-white/30 peer-checked:border-white peer-checked:scale-110 peer-checked:ring-2 peer-checked:ring-amber-300 transition-all" style="background:${cfg.bg}">${cfg.icon}</span>
-        </label>
-      `).join('');
+      document.getElementById('btn-test-50').addEventListener('click', function () {
+        generateTestWishes(50);
+      });
+      document.getElementById('btn-test-250').addEventListener('click', function () {
+        generateTestWishes(250);
+      });
+      document.getElementById('btn-clear-test-wishes').addEventListener('click', function () {
+        testWishes = [];
+        handleWishesUpdated();
+      });
 
-      document.getElementById(containerId).innerHTML = `
-        <form id="${prefix}-form" class="space-y-3.5 text-right">
-          <div>
-            <label class="block text-xs font-bold text-amber-200 mb-1">الاسم الكامل *</label>
-            <input id="${prefix}-name" type="text" required maxlength="45" placeholder="مثال: علي حسين" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-amber-200 mb-1">المرحلة / القسم *</label>
-            <input id="${prefix}-dept" type="text" required maxlength="55" placeholder="مثال: المرحلة الثانية - التحليلات" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-amber-200 mb-1">أمنيتك أو رسالتك للشجرة *</label>
-            <textarea id="${prefix}-wish" required maxlength="200" rows="3" placeholder="اكتب أمنيتك هنا..." class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 resize-none"></textarea>
-          </div>
-          <div class="flex items-center justify-between bg-black/30 p-2.5 rounded-xl border border-emerald-500/20">${styleOptions}</div>
-          <button id="${prefix}-submit" type="submit" class="btn-gold w-full py-3 rounded-xl text-sm">تعليق الأمنية على الشجرة ✨</button>
-        </form>
-      `;
+      // Direct Stage Wish Form
+      function wireWishForm(containerId, prefix, onSuccess) {
+        const container = document.getElementById(containerId);
+        container.innerHTML =
+          '<form id="' + prefix + '-form" class="space-y-3">' +
+            '<div>' +
+              '<label class="block text-xs font-bold text-amber-200 mb-1">الاسم الكامل</label>' +
+              '<input id="' + prefix + '-name" type="text" required placeholder="مثال: علي حسين" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-bold text-amber-200 mb-1">المرحلة والقسم</label>' +
+              '<input id="' + prefix + '-dept" type="text" required placeholder="مثال: التحليلات المرضية - المرحلة الأولى" class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-bold text-amber-200 mb-1">الأمنية أو الرسالة</label>' +
+              '<textarea id="' + prefix + '-wish" rows="3" required placeholder="اكتب أمنيتك الجميلة للدفعة..." class="w-full rounded-xl bg-emeraldDeep border border-emerald-500/40 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></textarea>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-bold text-amber-200 mb-1.5">لون الميدالية على الشجرة</label>' +
+              '<div class="flex items-center justify-between gap-2">' +
+                STYLE_KEYS.map(function (sk, i) {
+                  return (
+                    '<label class="cursor-pointer flex items-center justify-center">' +
+                      '<input type="radio" name="' + prefix + '-style" value="' + sk + '" ' + (i === 0 ? 'checked' : '') + ' class="sr-only peer" />' +
+                      '<span class="w-9 h-9 rounded-full style-' + sk + ' border-2 border-white/40 peer-checked:border-amber-300 peer-checked:scale-115 shadow-md transition"></span>' +
+                    '</label>'
+                  );
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<button type="submit" class="btn-gold w-full py-3 rounded-2xl text-sm">تعليق الأمنية على الشجرة 🎄</button>' +
+          '</form>';
 
-      const form = document.getElementById(`${prefix}-form`);
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById(`${prefix}-name`).value.trim();
-        const department = document.getElementById(`${prefix}-dept`).value.trim();
-        const wish = document.getElementById(`${prefix}-wish`).value.trim();
-        const style = form.querySelector(`input[name="${prefix}-style"]:checked`)?.value || 'gold';
-        if (!name || !department || !wish) return;
-        const btn = document.getElementById(`${prefix}-submit`);
-        btn.disabled = true; btn.textContent = 'جاري التعليق...';
-        try {
-          await submitWishToBackend({ name, department, wish, style });
+        const form = document.getElementById(prefix + '-form');
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const name = document.getElementById(prefix + '-name').value.trim();
+          const department = document.getElementById(prefix + '-dept').value.trim();
+          const wish = document.getElementById(prefix + '-wish').value.trim();
+          const checkedStyle = form.querySelector('input[name="' + prefix + '-style"]:checked');
+          const style = checkedStyle ? checkedStyle.value : 'gold';
+          if (!name || !department || !wish) return;
+          submitLocalStageWish({ name: name, department: department, wish: wish, style: style });
           form.reset();
-          if (onSuccess) onSuccess();
-        } finally {
-          btn.disabled = false; btn.textContent = 'تعليق الأمنية على الشجرة ✨';
+          if (typeof onSuccess === 'function') onSuccess();
+        });
+      }
+
+      document.getElementById('btn-open-direct-wish').addEventListener('click', function () {
+        modalDirectWish.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-direct-wish').addEventListener('click', function () {
+        modalDirectWish.classList.add('hidden');
+      });
+      modalDirectWish.addEventListener('click', function (e) {
+        if (e.target === modalDirectWish) modalDirectWish.classList.add('hidden');
+      });
+
+      // All Wishes Gallery & Search & CSV Export
+      const searchInput = document.getElementById('input-search-wishes');
+      const galleryGrid = document.getElementById('wishes-gallery-grid');
+      const galleryTotalCountEl = document.getElementById('gallery-total-count');
+
+      function renderWishesGallery() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const wishes = getCombinedWishes().slice().reverse();
+        const filtered = q
+          ? wishes.filter(function (w) {
+              return (
+                w.name.toLowerCase().indexOf(q) !== -1 ||
+                w.department.toLowerCase().indexOf(q) !== -1 ||
+                w.wish.toLowerCase().indexOf(q) !== -1
+              );
+            })
+          : wishes;
+
+        galleryTotalCountEl.textContent = String(filtered.length);
+        galleryGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          galleryGrid.innerHTML = '<div class="col-span-full text-center py-10 text-emerald-200/70 font-bold text-sm">لا توجد أمنيات مطابقة حالياً 🎄</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(function (w) {
+          const card = document.createElement('div');
+          card.className = 'bg-black/35 hover:bg-black/50 border border-amber-400/20 rounded-2xl p-3.5 cursor-pointer transition space-y-1.5';
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+                '<span class="w-7 h-7 shrink-0 rounded-full style-' + (STYLE_KEYS.indexOf(w.style) >= 0 ? w.style : 'gold') + ' flex items-center justify-center text-xs font-black border border-white/60">' + escapeHtml(getInitials(w.name)) + '</span>' +
+                '<span class="font-black text-sm text-white truncate">' + escapeHtml(w.name) + '</span>' +
+              '</div>' +
+              '<span class="text-[10px] font-bold text-amber-300 truncate max-w-[45%]">' + escapeHtml(w.department) + '</span>' +
+            '</div>' +
+            '<p class="text-xs text-emerald-100/90 leading-relaxed">' + escapeHtml(w.wish) + '</p>';
+          card.addEventListener('click', function () {
+            openWishDetailModal(w);
+          });
+          frag.appendChild(card);
+        });
+        galleryGrid.appendChild(frag);
+      }
+
+      document.getElementById('btn-open-wishes-gallery').addEventListener('click', function () {
+        renderWishesGallery();
+        modalAllWishes.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-all-wishes').addEventListener('click', function () {
+        modalAllWishes.classList.add('hidden');
+      });
+      modalAllWishes.addEventListener('click', function (e) {
+        if (e.target === modalAllWishes) modalAllWishes.classList.add('hidden');
+      });
+      searchInput.addEventListener('input', renderWishesGallery);
+
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        const wishes = getCombinedWishes();
+        const lines = [['الاسم', 'المرحلة/القسم', 'الأمنية', 'المصدر']];
+        wishes.forEach(function (w) {
+          lines.push([w.name, w.department, w.wish, w.source || '']);
+        });
+        const csvContent =
+          '\uFEFF' +
+          lines
+            .map(function (row) {
+              return row
+                .map(function (cell) {
+                  return '"' + String(cell || '').replace(/"/g, '""') + '"';
+                })
+                .join(',');
+            })
+            .join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'open_day_wishes.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      // =======================================================================
+      // L. HEADER CONTROLS (SOUND + FULLSCREEN)
+      // =======================================================================
+      const soundIconEl = document.getElementById('sound-icon');
+      document.getElementById('btn-sound-toggle').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        soundIconEl.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', function () {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (err) {
+          // ignore fullscreen rejection
         }
       });
-    }
 
-    const modalDirectWish = document.getElementById('modal-direct-wish');
-    document.getElementById('btn-open-direct-wish').addEventListener('click', () => modalDirectWish.classList.remove('hidden'));
-    document.getElementById('btn-close-direct-wish').addEventListener('click', () => modalDirectWish.classList.add('hidden'));
+      // =======================================================================
+      // M. RESPONSIVE SNOWFALL CANVAS
+      // =======================================================================
+      function initSnowfall() {
+        const canvas = document.getElementById('snow-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-    // =========================================================================
-    // M. SNOWFALL & CONFETTI
-    // =========================================================================
-    function initSnowfall() {
-      const canvas = document.getElementById('snow-canvas'), ctx = canvas.getContext('2d');
-      let w = (canvas.width = window.innerWidth), h = (canvas.height = window.innerHeight);
-      const flakes = Array.from({ length: 45 }, () => ({
-        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 0.8,
-        vy: Math.random() * 0.55 + 0.25, vx: Math.random() * 0.35 - 0.17, op: Math.random() * 0.35 + 0.15
-      }));
-      window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-      (function loop() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.y += f.vy; f.x += f.vx;
-          if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${f.op})`; ctx.fill();
+        let width = 0;
+        let height = 0;
+        const flakes = [];
+        const FLAKE_COUNT = 55;
+
+        function resize() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = width;
+          canvas.height = height;
         }
-        requestAnimationFrame(loop);
-      })();
-    }
 
-    function launchConfetti() {
-      const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      const colors = ['#fde047', '#fbbf24', '#34d399', '#fb7185', '#38bdf8', '#ffffff'];
-      const parts = Array.from({ length: 75 }, () => ({
-        x: canvas.width * (0.25 + Math.random() * 0.5), y: canvas.height * 0.45,
-        vx: (Math.random() - 0.5) * 12, vy: Math.random() * -12 - 4,
-        size: Math.random() * 7 + 4, color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * 360, vRot: (Math.random() - 0.5) * 12, life: 1
-      }));
-      (function frame() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        for (const p of parts) {
-          if (p.life <= 0) continue;
-          alive = true;
-          p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vRot; p.life -= 0.016;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); ctx.restore();
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < FLAKE_COUNT; i++) {
+          flakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.2 + Math.random() * 2.6,
+            vy: 0.4 + Math.random() * 0.9,
+            vx: -0.35 + Math.random() * 0.7,
+            alpha: 0.25 + Math.random() * 0.5
+          });
         }
-        if (alive) requestAnimationFrame(frame); else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      })();
-    }
 
-    // =========================================================================
-    // N. BOOTSTRAP
-    // =========================================================================
-    function isMobileWishMode() {
-      return new URLSearchParams(window.location.search).get('mode') === 'wish';
-    }
+        function drawSnow() {
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > height + 5) {
+              f.y = -5;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 5) f.x = -5;
+            if (f.x < -5) f.x = width + 5;
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      loadSettings();
-      initSnowfall();
-      initNumberPool();
-      await initFirebase();
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + f.alpha + ')';
+            ctx.fill();
+          }
+          requestAnimationFrame(drawSnow);
+        }
 
-      if (isMobileWishMode()) {
-        document.body.classList.remove('dashboard-active');
-        document.getElementById('main-app-view').classList.add('hidden');
-        document.getElementById('mobile-wish-view').classList.remove('hidden');
-        wireWishForm('mobile-form-container', 'mobile', () => {
-          document.getElementById('mobile-form-container').classList.add('hidden');
-          document.getElementById('mobile-thankyou-screen').classList.remove('hidden');
-          launchConfetti();
-        });
-        document.getElementById('btn-mobile-add-another').addEventListener('click', () => {
-          document.getElementById('mobile-thankyou-screen').classList.add('hidden');
-          document.getElementById('mobile-form-container').classList.remove('hidden');
-        });
-      } else {
-        wireWishForm('modal-form-container', 'modal', () => modalDirectWish.classList.add('hidden'));
-        applyActiveBackendMode();
+        requestAnimationFrame(drawSnow);
       }
-    });
+
+      // =======================================================================
+      // N. BOOTSTRAP
+      // =======================================================================
+      window.addEventListener('DOMContentLoaded', function () {
+        loadSettings();
+        shuffleQuestionsDeck();
+        initSnowfall();
+        initNumberPool(false);
+        wireWishForm('modal-form-container', 'modal', function () {
+          modalDirectWish.classList.add('hidden');
+        });
+        applyGoogleSyncState();
+      });
+    })();
   </script>
 </body>
 </html>
